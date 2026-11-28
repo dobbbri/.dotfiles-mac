@@ -1,20 +1,20 @@
-;;; early-init.el -*- lexical-binding: t; -*-
+;;; early-init.el --- Ajustes anteriores à interface e ao package.el -*- lexical-binding: t; -*-
 
-;; Carregado antes da interface gráfica e do package.el.
+;;; Commentary:
 
+;; Carregado pelo Emacs antes da interface gráfica e do package.el. Aqui ficam só os
+;; ajustes que precisam acontecer cedo: desempenho da inicialização, aparência dos
+;; frames e cache da compilação nativa.
+
+;;; Code:
+
+;;;; Desempenho da inicialização
 ;; GC sem limite durante a inicialização; o gcmh (init-core.el) assume depois.
 (setq gc-cons-threshold most-positive-fixnum
       gc-cons-percentage 0.6)
 
-;; O package.el é inicializado em init.el.
-(setq package-enable-at-startup nil)
-
 ;; Prefere o .el mais novo ao .elc antigo (evita carregar bytecode desatualizado).
 (setq load-prefer-newer t)
-
-;; O custom-file precisa existir ANTES de qualquer instalação de pacote: senão o
-;; package.el grava `package-selected-packages' dentro do próprio init.el.
-(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
 
 ;; Pequenos ganhos: sem a segunda passada (sem diferenciar maiúsculas) sobre o
 ;; `auto-mode-alist' e sem compactar o cache de fontes (ícones Nerd Font).
@@ -25,6 +25,15 @@
 (setq frame-inhibit-implied-resize t
       frame-resize-pixelwise t)
 
+;;;; Pacotes
+;; O package.el é inicializado em init-package.el.
+(setq package-enable-at-startup nil)
+
+;; O custom-file precisa existir ANTES de qualquer instalação de pacote: senão o
+;; package.el grava `package-selected-packages' dentro do próprio init.el.
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+
+;;;; Aparência dos frames
 ;; Interface limpa (no macOS gráfico a menu bar fica: ela é a barra global do sistema).
 (push '(tool-bar-lines . 0) default-frame-alist)
 (push '(vertical-scroll-bars) default-frame-alist)
@@ -45,15 +54,16 @@
       inhibit-startup-echo-area-message user-login-name
       initial-scratch-message nil)
 
+;;;; Avisos e compilação nativa
 ;; O Emacs 31 avisa quando um pacote antigo não tem o cookie `lexical-binding'.
 ;; É só um aviso (o pacote funciona igual); oculta o pop-up e o registro.
 (setq warning-suppress-types '((files missing-lexbind-cookie))
       warning-suppress-log-types '((files missing-lexbind-cookie)))
 
-;; Compilação nativa em silêncio.
+;; Compilação nativa em silêncio, com o cache em var/eln-cache/ (dentro da config).
 (setq native-comp-async-report-warnings-errors 'silent)
-
-;; Cache da compilação nativa fica em var/eln-cache/, dentro da pasta da config.
 (when (boundp 'native-comp-eln-load-path)
   (startup-redirect-eln-cache
    (expand-file-name "var/eln-cache/" user-emacs-directory)))
+
+;;; early-init.el ends here

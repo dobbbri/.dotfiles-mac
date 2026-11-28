@@ -1,10 +1,14 @@
-;;; init-treesit.el -*- lexical-binding: t; -*-
+;;; init-treesit.el --- Tree-sitter: gramáticas e modos -*- lexical-binding: t; -*-
+
+;;; Commentary:
 
 ;; Precisa de git e de um compilador C (macOS: `xcode-select --install'). As gramáticas
 ;; ficam em ~/.config/emacs/tree-sitter (padrão do Emacs; o --no-folding do Stow mantém a
-;; pasta fora do repositório de dotfiles). A instalação é feita na primeira abertura (ver
-;; "Instalação antecipada" abaixo); o Emacs 31 ainda instala sozinho o que faltar quando
-;; um modo precisar.
+;; pasta fora do repositório de dotfiles). A instalação é feita na primeira abertura, pelo
+;; init-bootstrap.el; o Emacs 31 ainda instala sozinho o que faltar quando um modo precisar.
+
+;;; Code:
+
 (require 'treesit)
 
 (setq treesit-auto-install-grammar 'always   ; instala sem perguntar quando um modo precisar
@@ -32,33 +36,10 @@
         (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src")
         (yaml "https://github.com/ikatyang/tree-sitter-yaml")))
 
-;; --- Instalação antecipada --------------------------------------------------------
-;; Todas as gramáticas que a config usa são verificadas de uma vez, 2 s depois de o Emacs
-;; abrir, e as que faltarem são instaladas. Na primeira abertura o Emacs fica ocupado por
-;; alguns minutos compilando; nas seguintes não há nada a fazer. Isto também cobre o
-;; `astro-ts-mode', de terceiros, que não instala as gramáticas de que depende.
-(defconst my/treesit-languages
-  '(astro bash css elisp go html javascript json markdown python toml tsx typescript yaml)
-  "Gramáticas tree-sitter usadas por esta config.")
+(defconst my/treesit-languages (mapcar #'car treesit-language-source-alist)
+  "Gramáticas tree-sitter usadas por esta config (as da lista de fontes acima).")
 
-(defun my/treesit-install-missing ()
-  "Instala as gramáticas de `my/treesit-languages' que ainda não estão disponíveis."
-  (interactive)
-  (dolist (lang my/treesit-languages)
-    (unless (treesit-language-available-p lang)
-      (message "tree-sitter: instalando a gramática %s..." lang)
-      (condition-case err
-          (if (fboundp 'treesit-ensure-installed)
-              (treesit-ensure-installed lang)
-            (treesit-install-language-grammar lang))
-        (error (message "tree-sitter: falhou em %s: %s" lang (error-message-string err))))))
-  (message "tree-sitter: verificação das gramáticas concluída."))
-
-(unless noninteractive
-  (add-hook 'emacs-startup-hook
-            (lambda () (run-with-idle-timer 2 nil #'my/treesit-install-missing))))
-
-;; --- Associações de arquivo -------------------------------------------------------
+;;;; Associações de arquivo
 ;; TypeScript e Astro não têm modo clássico, e as demais garantem o comportamento mesmo
 ;; se o `treesit-enabled-modes' não as cobrir (se cobrir, ficam redundantes e inofensivas).
 (add-to-list 'auto-mode-alist '("\\.astro\\'" . astro-ts-mode))
@@ -73,3 +54,4 @@
   (setf (alist-get mode major-mode-remap-alist) 'html-ts-mode))
 
 (provide 'init-treesit)
+;;; init-treesit.el ends here

@@ -1,6 +1,17 @@
-;;; init-keys.el -*- lexical-binding: t; -*-
+;;; init-keys.el --- Atalhos: SPC como leader (general + which-key) -*- lexical-binding: t; -*-
 
-;; SPC é o leader (em insert/emacs: M-SPC); SPC m é o local leader.
+;;; Commentary:
+
+;; SPC é o leader (em insert/emacs: M-SPC); SPC m é o local leader. Os módulos de cada
+;; linguagem ou ferramenta (init-biome, init-langs, init-org) acrescentam os seus
+;; atalhos com `my/leader' e `my/local-leader'.
+
+;;; Code:
+
+(defun my/ripgrep-na-pasta-atual ()
+  "Busca com o ripgrep na pasta do buffer atual."
+  (interactive)
+  (consult-ripgrep default-directory))
 
 (use-package general
   :demand t
@@ -83,8 +94,7 @@
     "ss" '(consult-line :which-key "Na linha/buffer")
     "si" '(consult-imenu :which-key "Imenu")
     "sp" '(consult-ripgrep :which-key "No projeto")
-    "sd" `(,(lambda () (interactive) (consult-ripgrep default-directory))
-          :which-key "Na pasta atual")
+    "sd" '(my/ripgrep-na-pasta-atual :which-key "Na pasta atual")
 
     ;; git
     "g"  '(:ignore t :which-key "git")
@@ -131,3 +141,4 @@
     "qr" '(restart-emacs :which-key "Reiniciar")))
 
 (provide 'init-keys)
+;;; init-keys.el ends here

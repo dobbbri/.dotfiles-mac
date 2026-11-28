@@ -1,4 +1,11 @@
-;;; init-package.el -*- lexical-binding: t; -*-
+;;; init-package.el --- package.el, MELPA e use-package -*- lexical-binding: t; -*-
+
+;;; Commentary:
+
+;; Configura os repositórios, ativa os pacotes instalados e deixa o `use-package'
+;; (embutido) pronto: nos demais módulos, o que faltar é instalado automaticamente.
+
+;;; Code:
 
 (require 'package)
 
@@ -15,7 +22,7 @@
 ;; treesit-ready-p)" ao ativar os pacotes. Este substituto precisa existir antes disso.
 (unless (fboundp 'treesit-ready-p)
   (defun treesit-ready-p (language &optional _quiet)
-    "Substituto de compatibilidade: não nil se a gramática de LANGUAGE estiver disponível."
+    "Substituto de compatibilidade: não nil se a gramática de LANGUAGE existir."
     (and (treesit-available-p) (treesit-language-available-p language))))
 
 (package-initialize)
@@ -27,9 +34,9 @@
       (package-refresh-contents)
     (error (message "Não foi possível atualizar os índices: %s" (error-message-string err)))))
 
-;; use-package (embutido) instala o que faltar.
 (require 'use-package)
-(setq use-package-always-ensure t
-      use-package-expand-minimally t)
+(setq use-package-always-ensure t          ; instala o que faltar...
+      use-package-expand-minimally t)      ; ...e gera um código mais enxuto
 
 (provide 'init-package)
+;;; init-package.el ends here

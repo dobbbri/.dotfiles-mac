@@ -28,10 +28,10 @@ PORTS_SH=(shfmt shellcheck)                      # formatar e checar scripts sh
 PORTS_NODE=(nvm)
 
 CONFIG_FILES=(early-init.el init.el
-              lisp/init-package.el lisp/init-core.el lisp/init-ui.el lisp/init-evil.el
-              lisp/init-keys.el lisp/init-completion.el lisp/init-dired.el
-              lisp/init-editor.el lisp/init-treesit.el lisp/init-lsp.el
-              lisp/init-biome.el lisp/init-langs.el lisp/init-org.el)
+              lisp/init-package.el lisp/init-core.el lisp/init-env.el lisp/init-ui.el
+              lisp/init-evil.el lisp/init-keys.el lisp/init-completion.el lisp/init-dired.el
+              lisp/init-editor.el lisp/init-treesit.el lisp/init-lsp.el lisp/init-biome.el
+              lisp/init-langs.el lisp/init-org.el lisp/init-bootstrap.el)
 
 DRY_RUN=0
 ASSUME_YES=0
@@ -150,7 +150,7 @@ fi
 
 # ---------------------------------------------------------------- 3. Cache do npm
 # Os servidores LSP e o Biome (npm) e o do Tailwind o próprio Emacs instala na primeira
-# abertura (veja o fim do lisp/init-lsp.el). Aqui só se corrige um ~/.npm que tenha ficado
+# abertura (veja o lisp/init-bootstrap.el). Aqui só se corrige um ~/.npm que tenha ficado
 # com arquivos de root: com ele o npm falha com EACCES.
 if [ -d "$HOME/.npm" ] && [ -n "$(find "$HOME/.npm" ! -user "$(id -un)" 2>/dev/null | head -n 1)" ]; then
   step "3. Cache do npm (~/.npm)"

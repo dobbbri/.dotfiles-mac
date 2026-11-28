@@ -33,7 +33,7 @@ Para só experimentar a config, sem instalar nada: `emacs --init-directory <past
 - Nunca é apagado: `~/org` (suas notas), o repositório `~/.dotfiles-mac` (só os links são removidos), o MacPorts e as Xcode Command Line Tools.
 
 ## Dependências externas
-- Gramáticas tree-sitter: instaladas sozinhas (precisa de git e de um compilador C; macOS: `xcode-select --install`). Todas são instaladas na primeira abertura do Emacs, 2 s depois de ele iniciar (o Emacs fica ocupado alguns minutos compilando); `M-x my/treesit-install-missing` repete a verificação. Ficam em `~/.config/emacs/tree-sitter`
+- Gramáticas tree-sitter: instaladas sozinhas (precisa de git e de um compilador C; macOS: `xcode-select --install`). Todas são instaladas na primeira abertura do Emacs, 2 s depois de ele iniciar (módulo `init-bootstrap`) (o Emacs fica ocupado alguns minutos compilando); `M-x my/treesit-install-missing` repete a verificação. Ficam em `~/.config/emacs/tree-sitter`
 - Servidores LSP: instalados sozinhos na primeira abertura, 5 s depois de o Emacs iniciar (precisa de internet e de `node`/`npm`; `M-x my/lsp-install-missing` repete). Via npm, em `~/.local/bin`: astro-ls, typescript-language-server (+ `typescript@6`), vscode-langservers-extracted e `@biomejs/biome` (log em `*lsp-npm-install*`). O Tailwind é o gerenciado pelo lsp-mode (extensão oficial do VS Code), baixado em `var/lsp-servers/`; se houver um `tailwindcss-language-server` do npm no PATH, ele tem prioridade.
 - **Em cada projeto Astro:** `npm i -D typescript@6` (o astro-ls usa o TypeScript do projeto) e `npm i -D --save-exact @biomejs/biome` (a versão deve ser a do `$schema` do `biome.json`)
 - `rg` (consult-ripgrep), `gls` (coreutils, só macOS), `cmake` + `libtool` (vterm)
@@ -51,6 +51,8 @@ Para só experimentar a config, sem instalar nada: `emacs --init-directory <past
 | (org +pretty) | [org-modern](https://github.com/minad/org-modern) |
 | (eval +overlay) | [eros](https://github.com/xiongtx/eros) |
 | `+treesit` `+lsp` `+biome` `+org` | `init-treesit` `init-lsp` `init-biome` `init-org` |
+| `:os macos`, PATH, clipboard do terminal | `init-env` |
+| instalação automática (estilo Mason) | `init-bootstrap` |
 
 Alguns padrões gerais (minibuffer, undo, auto-save, `load-prefer-newer`, entre outros) vieram do [minimal-emacs.d](https://github.com/jamescherti/minimal-emacs.d), selecionados e adaptados.
 
@@ -176,8 +178,8 @@ Dicas:
 - **No macOS,** apagar manda o arquivo para a Lixeira.
 - **Arquivo aberto no buffer:** `SPC f R` renomeia o arquivo atual e `SPC f S` salva uma cópia com outro nome.
 
-### Módulos próprios (`init-treesit`, `init-lsp`, `init-biome`, `init-org`)
-Arquivos da config (não pacotes), equivalentes aos módulos `+treesit`, `+lsp`, `+biome` e `+org` do Doom. Cada assunto fica no seu arquivo em `lisp/`; edite o arquivo do assunto para mudar algo. Não têm atalhos próprios.
+### Módulos próprios (`init-treesit`, `init-lsp`, `init-biome`, `init-org`, `init-env`, `init-bootstrap`)
+Arquivos da config (não pacotes), equivalentes aos módulos `+treesit`, `+lsp`, `+biome` e `+org` do Doom. O `init-env` cuida do que depende do sistema (PATH, teclas do macOS, clipboard no terminal) e o `init-bootstrap` instala as gramáticas e os servidores LSP na primeira abertura. Cada assunto fica no seu arquivo em `lisp/`; edite o arquivo do assunto para mudar algo. Não têm atalhos próprios.
 
 ## Solução de problemas
 

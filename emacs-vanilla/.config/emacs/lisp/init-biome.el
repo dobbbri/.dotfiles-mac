@@ -1,7 +1,11 @@
-;;; init-biome.el -*- lexical-binding: t; -*-
+;;; init-biome.el --- BiomeJS: formatação, lint e code actions -*- lexical-binding: t; -*-
+
+;;; Commentary:
 
 ;; BiomeJS: formatação (Apheleia), lint e code actions (lsp-biome).
 ;; Só atua em projetos com biome.json(c) na raiz.
+
+;;; Code:
 
 (defconst my/biome-arquivos
   (rx "." (or "js" "jsx" "mjs" "cjs" "ts" "tsx" "mts" "cts"
@@ -54,3 +58,4 @@
   "cBl" '(my/biome-lint-projeto :which-key "Lint do projeto"))
 
 (provide 'init-biome)
+;;; init-biome.el ends here
