@@ -1,0 +1,80 @@
+# History of user-visible changes
+
+# Next
+
+* The meaning of `company-dabbrev-downcase` set to `case-replace` has changed.
+  When set to `case-replace`, and the value of `case-replace` is non-nil,
+  `company-dabbrev` adjusts the case of completions to match the case of the
+  prefix in either direction, if it is unambiguous.
+* `company-dabbrev-ignore-case` is now a simple boolean.
+* `company-ispell` now also adjusts completion case to match the prefix.
+
+# 2026-11-27 (1.3.0)
+
+* Reduced overhead in `company-etags` with large TAGS files.
+* `company-childframe` and "grouped backend" performance (less allocation).
+* Faster `company-dabbrev` and `company-dabbrev-code` completion.
+* `company-text-icons-mapping` uses `"⇥"` for the icon beside the `snippet` kind
+  of candidates.  This should work fine on modern terminals, but not e.g. on
+  tty.  If that affects you, you can revert to the previous configuration:
+```el
+  (with-eval-after-load 'company
+    (setf (alist-get 'snippet company-text-icons-mapping)
+          '("S" font-lock-string-face)))
+```
+* `company-etags` uses `text` as the "kind" of its completions (this affects the
+  icons and the way deduplication works, for grouped backends).
+* `C-M-i` is remapped to `company-complete-common` in all supported buffers
+  ([#1536](https://github.com/company-mode/company-mode/pull/1536)).
+* Legacy bindings on `C-h`/`<f1>` and `C-w` have been removed.
+
+# 2026-11-06 (1.2.0)
+
+* Typed char is shown right away, with minimal latency
+  ([#1553](https://github.com/company-mode/company-mode/pull/1553)).
+* Less GC churn with completion styles that support `completion-lazy-hilit`.
+* ([#1549](https://github.com/company-mode/company-mode/issues/1549)) Support
+  for line-spacing cons values.
+* ([#1547](https://github.com/company-mode/company-mode/pull/1547)) New user
+  option `company-dabbrev-maximum-length` with default 80, similar to the
+  existing option `company-dabbrev-minimum-length`.
+* Reduced `company-childframe`'s popup latency over X forwarding
+  ([#1548](https://github.com/company-mode/company-mode/pull/1548)).
+
+# 2026-07-21 (1.1.0)
+
+* `company-tooltip-minimum-width` has a new value: 15.
+* `company-tooltip-maximum-width`: same, 100.
+* `company-tooltip-width-grow-only` learned how to grow only up to particular
+  size (implemented in `company--create-lines`). The default value is 50.
+* `company-childframe` gets enabled by default on NS/Mac/W32/PGTK systems, and
+  on all others (notably X11 builds) when Emacs is at least 31.1.
+  ([#1542](https://github.com/company-mode/company-mode/pull/1542)).
+* Default key bindings have been changed, moving `company-show-doc-buffer` and
+  `company-show-location` to `M-h` and `M-g` (from `C-h`/`<f1>` and `C-w`)
+  ([#1537](https://github.com/company-mode/company-mode/issues/1537)). The
+  previous bindings still work, but show a warning and will be removed after
+  the next release. To undo that change locally, do:
+
+```el
+(with-eval-after-load 'company
+  (define-key company-active-map (kbd "C-h") #'company-show-doc-buffer)
+  (define-key company-active-map (kbd "<f1>") #'company-show-doc-buffer)
+  (define-key company-active-map (kbd "C-w") #'company-show-location)
+  (define-key company-active-map (kbd "M-h") nil)
+  (define-key company-active-map (kbd "M-g") nil))
+```
+
+* `company-search-regexp-function` defaults to
+  `company-search-words-in-any-order-regexp`. Another alternative value for it
+  was also added: `company-search-flex-words-in-any-order-regexp`, working
+  somewhat similar to the popular completion style Orderless.
+* The `search` faces in the popup inherit from `isearch`.
+* New option `company-global-minibuffer` for completion during `eval-expression`
+  (`M-:`). The "pseudo-tooltip" frontend is not supported by this feature,
+  `company-childframe` is recommended instead.
+* `C-M-i` is bound to `company-complete-common` when completion is active.
+* Search mode input is displayed at the bottom of the popup
+  ([#1535](https://github.com/company-mode/company-mode/pull/1535)).
+...
+...
