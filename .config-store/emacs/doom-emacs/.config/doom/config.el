@@ -1,65 +1,106 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
-;; Teclas modificadoras do macOS: já vêm do módulo `:os macos' do init.el
-;; (Command = super, Option = meta); não é preciso repetir aqui.
+;; Tema minimalista e fonte
+(setq doom-theme 'doom-one)
+;; (setq doom-font (font-spec :family "JetBrains Mono" :size 14))
 
-;; 1. PATH: MacPorts e ~/.local/bin (LSPs, Node e Biome instalados pelo install.sh)
-;; O `doom sync --env' já captura o PATH do shell; isto garante o GUI mesmo assim.
-;; A ordem importa: ~/.local/bin fica na frente, então vence cópias antigas.
-(dolist (dir (list "/opt/local/bin" (expand-file-name "~/.local/bin")))
-  (add-to-list 'exec-path dir)
-  (unless (member dir (split-string (or (getenv "PATH") "") ":"))
-    (setenv "PATH" (concat dir ":" (getenv "PATH")))))
+;; --- 1. ASTRO & GRAMÁTICAS TREE-SITTER ---
+(after! treesit
+  (setq treesit-language-source-alist
+        `((astro      ,(concat "https://github.com" "/" "virchau13/tree-sitter-astro"))
+          (css        ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-css"))
+          (javascript ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-javascript") "master" "src")
+          (json       ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-json"))
+          (tsx        ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-typescript") "master" "tsx/src")
+          (typescript ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-typescript") "master" "typescript/src"))))
 
-;; 2. Tema: Catppuccin (sabores: 'mocha, 'macchiato, 'frappe, 'latte)
-;; (setq catppuccin-flavor 'mocha
-;;       doom-theme 'catppuccin)
-(setq doom-theme 'doom-peacock)
+(use-package! astro-ts-mode
+  :mode "\\.astro\\'"
+  :hook (astro-ts-mode . lsp-deferred))
 
-;; 3. Interface
-(setq display-line-numbers-type 'relative)   ; use t para números absolutos
+;; Garante que TSX/React e TypeScript usem os modos Tree-sitter nativos
+(add-to-list 'auto-mode-alist '("\\.tsx\\'" . tsx-ts-mode))
+(add-to-list 'auto-mode-alist '("\\.ts\\'" . typescript-ts-mode))
 
-;; Define a fonte principal e o tamanho 18
-(setq doom-font (font-spec :family "Lekton Nerd Font Mono" :size 18 :weight 'normal)
-      doom-variable-pitch-font doom-font)
+;; --- 2. LSP-MODE (ENXUTO) + TAILWINDCSS V4 + BIOME LSP ---
+(after! lsp-mode
+  ;; Interface limpa e minimalista
+  (setq lsp-headerline-breadcrumb-enable nil
+        lsp-ui-doc-enable nil
+        lsp-ui-sideline-enable nil
+        lsp-lens-enable nil
+        lsp-idle-delay 0.2)
 
-;; Onde ficam seus projetos, para o `SPC p p' achá-los sozinho:
-(setq projectile-project-search-path '("~/Codes/"))
+  ;; Permite que o Biome LSP rode em paralelo com astro-ls, ts-ls e tailwindcss
+  (setq lsp-biome-add-on-mode t)
 
-;; Dired, Dirvish (inclusive o TAB) e vertico com a mesma ordem: por nome (código de
-;; caractere, como o `ls' no macOS), pastas primeiro, sem `-v'. Exige o gls (coreutils).
-;; O Doom já liga o dired-omit-mode; aqui também se ocultam todos os dotfiles
-;; (`SPC m h' alterna).
-(defconst my/ls-switches "-ahl --group-directories-first")
-(after! dired-x
-  (setq dired-omit-files (concat dired-omit-files "\\|^\\.")))
-(after! dired
-  (when (executable-find "gls")
-    (setq dired-listing-switches my/ls-switches)))
-(when (executable-find "gls")
-  (setq dirvish-subtree-listing-switches my/ls-switches))
+  ;; Resolve o caminho do TypeScript SDK (local do projeto ou global) para o astro-ls
+  (setq lsp-astro-tsdk
+        (or
+         (let* ((root (lsp-workspace-root))
+                (local-ts (and root (expand-file-name "node_modules/typescript/lib" root))))
+           (when (and local-ts (file-directory-p local-ts)) local-ts))
+         (string-trim (shell-command-to-string "npm root -g | xargs -I {} echo {}/typescript/lib")))))
 
-;; Seletores de arquivo do vertico (SPC f P, SPC f p, SPC SPC, find-file): mesma ordem
-;; do Dired (por código de caractere, `string<'), com pastas primeiro quando a lista as
-;; traz (find-file). O padrão do vertico ordena por histórico e tamanho do nome.
-(defun my/vertico-sort-dirs-first (files)
-  (let ((files (sort (copy-sequence files) #'string<)))
-    (nconc (seq-filter (lambda (f) (string-suffix-p "/" f)) files)
-           (seq-remove (lambda (f) (string-suffix-p "/" f)) files))))
+(use-package! lsp-tailwindcss
+  :after lsp-mode
+  :init
+  ;; Permite rodar o Tailwind v4 em paralelo com astro-ls, ts-ls e biome
+  (setq lsp-tailwindcss-add-on-mode t)
+  :config
+  (add-to-list 'lsp-language-id-configuration '(astro-ts-mode . "astro"))
+  (add-to-list 'lsp-tailwindcss-major-modes 'astro-ts-mode)
+  (add-to-list 'lsp-tailwindcss-major-modes 'tsx-ts-mode)
+  (add-to-list 'lsp-tailwindcss-major-modes 'typescript-ts-mode)
+  (add-to-list 'lsp-tailwindcss-major-modes 'web-mode))
 
-(after! vertico-multiform
-  ;; `file' (find-file) e `project-file' (listas planas do projeto: SPC f P, SPC SPC).
-  ;; Acrescenta só a ordenação e preserva o que o Doom já definiu na categoria
-  ;; (como o destaque de pastas). Tire `project-file' da lista se preferir os
-  ;; arquivos usados há pouco no topo.
-  (dolist (cat '(file project-file))
-    (setf (alist-get cat vertico-multiform-categories)
-          (cons '(vertico-sort-function . my/vertico-sort-dirs-first)
-                (assq-delete-all 'vertico-sort-function
-                                 (alist-get cat vertico-multiform-categories))))))
+;; --- 3. FORMATAÇÃO + AUTO-FIX & IMPORTS (100% BIOMEJS) ---
+(after! apheleia
+  (setf (alist-get 'biome apheleia-formatters)
+        '("npx" "@biomejs/biome" "check" "--write" "--stdin-file-path" filepath))
 
-;; 4. Módulos (cada um num arquivo ao lado deste)
-(load! "+treesit")   ; caminho das gramáticas tree-sitter
-(load! "+lsp")       ; lsp-mode, Astro e Tailwind
-(load! "+biome")     ; formatação, lint e diagnóstico do Biome
-(load! "+org")       ; Org-mode
+  ;; BiomeJS para Astro, JS, TS, TSX, JSON e CSS
+  (setf (alist-get 'astro-ts-mode apheleia-mode-alist) 'biome)
+  (setf (alist-get 'typescript-ts-mode apheleia-mode-alist) 'biome)
+  (setf (alist-get 'tsx-ts-mode apheleia-mode-alist) 'biome)
+  (setf (alist-get 'js-ts-mode apheleia-mode-alist) 'biome)
+  (setf (alist-get 'json-ts-mode apheleia-mode-alist) 'biome)
+  (setf (alist-get 'css-ts-mode apheleia-mode-alist) 'biome)
+
+  ;; Prettier apenas para Markdown
+  (setf (alist-get 'markdown-mode apheleia-mode-alist) 'prettier))
+
+;; --- 4. SNIPPETS (YASNIPPET + EVIL) ---
+(after! yasnippet
+  (define-key yas-minor-mode-map (kbd "TAB") yas-maybe-expand)
+  (define-key yas-minor-mode-map (kbd "<tab>") yas-maybe-expand))
+
+(after! company
+  (setq +company-backend-alist
+        '((text-mode (:separate company-dabbrev company-yasnippet))
+          (prog-mode (:separate company-capf company-yasnippet))
+          (conf-mode (:separate company-capf company-dabbrev-code company-yasnippet)))))
+
+;; --- 5. ATALHOS CUSTOMIZADOS (EVIL + LSP-MODE) ---
+(map! :leader
+      (:prefix ("c" . "code")
+       :desc "Formatar e corrigir (Biome)"      "f" #'+format/buffer
+       :desc "Code Actions (Auto-fix/Imports)"  "a" #'lsp-execute-code-action
+       :desc "Renomear símbolo no projeto"      "r" #'lsp-rename
+       :desc "Organizar imports"                "o" #'lsp-organize-imports
+       :desc "Reiniciar servidores LSP"         "R" #'lsp-workspace-restart)
+
+      (:prefix ("f" . "file")
+       :desc "Buscar arquivo no projeto"        "f" #'projectile-find-file
+       :desc "Arquivos recentes"                "r" #'recentf-open-files
+       :desc "Alternar último arquivo"          "l" #'evil-switch-to-windows-last-buffer)
+
+      :desc "Buscar texto no projeto"           "/" #'+default/search-project
+      :desc "Alternar entre buffers abertos"    "," #'switch-to-buffer)
+
+;; Atalhos diretos no Modo Normal (estilo Vim)
+(map! :n "g d" #'lsp-find-definition
+      :n "g r" #'lsp-find-references
+      :n "K"   #'lsp-describe-thing-at-point
+      :n "[ d" #'flycheck-previous-error
+      :n "] d" #'flycheck-next-error)

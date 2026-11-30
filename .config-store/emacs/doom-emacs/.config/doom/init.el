@@ -1,69 +1,57 @@
-;;; init.el -*- lexical-binding: t; -*-
+;;; $DOOMDIR/init.el -*- lexical-binding: t; -*-
 
-;; Garante que treesit-ready-p exista antes de carregar qualquer autoload de pacote no Emacs 31.1
-(require 'treesit)
+;; Garante que o Tree-sitter nativo do Emacs 31.1 carregue antes dos autoloads
+(require 'treesit nil t)
 
 (doom! :input
-       ;;bidi
-       ;;chinese
-       ;;japanese
-       ;;layout
 
        :completion
-       company
-       vertico
+       company           ; autocompletar
+       vertico           ; busca rápida de arquivos e comandos
 
        :ui
-       doom
-       doom-dashboard
-       hl-todo
-       modeline
-       nav-flash
-       ophints
-       (popup +defaults)
-       vc-gutter
-       vi-tilde-fringe
-       workspaces
+       doom              ; tema padrão limpo
+       doom-dashboard    ; tela inicial minimalista
+       hl-todo           ; destaca TODO/FIXME
+       modeline          ; barra de status enxuta
+       ophints           ; feedback visual ao editar
+       (popup +defaults) ; gerencia janelas auxiliares/LSP
+       vc-gutter         ; indicadores do git na margem
 
        :editor
-       (evil +everywhere)
-       file-templates
-       fold
-       (format +onsave)
-       snippets
+       (evil +everywhere); atalhos estilo Vim
+       file-templates    ; templates de arquivos
+       fold              ; dobrar blocos de código
+       (format +onsave)  ; formata automaticamente ao salvar
+       snippets          ; templates de código (YASnippet)
 
        :emacs
-       dired
-       electric
-       ibuffer
-       undo
-       vc
-
-       :term
-       vterm
+       dired             ; gerenciador de arquivos
+       electric          ; fecha parênteses/chaves automaticamente
+       undo              ; histórico de desfazer
 
        :checkers
-       syntax
+       syntax            ; verificação de erros em tempo real
 
        :tools
-       (eval +overlay)
-       lookup
-       lsp
-       magit
-       tree-sitter
-
-       :os
-       (:if (featurep :system 'macos) macos)
+       lsp               ; lsp-mode nativo (múltiplos servidores simultâneos)
+       magit             ; interface git
+       tree-sitter       ; suporte nativo ao Tree-sitter
 
        :lang
-       emacs-lisp
-       (javascript +lsp +tree-sitter)
-       (json +lsp +tree-sitter)
-       markdown
-       (org +pretty)
-       sh
-       (web +lsp +tree-sitter)
-       yaml
+       emacs-lisp        ; para editar esta configuração
+       (javascript +lsp +tree-sitter) ; cobre JS, TS, TSX/React
+       (json +lsp +tree-sitter)       ; suporte a JSON
+       (markdown +tree-sitter)        ; suporte a :qMarkdown
+       (web +lsp +tree-sitter)        ; cobre HTML, CSS e base web
+       sh                ; she sells {ba,z,fi}sh shells on the C xor
+       
+       :term
+       vterm             ; terminal rápido em C integrado ao Doom
 
        :config
        (default +bindings +smartparens))
+
+;; If you're a dark-mode user who suffers from the "flash of white Emacs" when
+;; you first open Emacs, uncomment this (and adjust the color as you like).
+(add-to-list 'initial-frame-alist '(background-color . "#000000"))

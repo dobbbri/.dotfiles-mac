@@ -1,2 +1,0 @@
-;;; -*- coding: utf-8-emacs -*-
-(("/Users/sdobri/Codes/short-satellite-prettier/" ("src/pages/index.astro" 1 1795942799)) ("/Users/sdobri/.dotfiles-mac/" ("emacs-vanilla-eglot/.config/emacs/custom.el" 1 1795942511)))
