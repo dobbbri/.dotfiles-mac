@@ -1,6 +1,6 @@
 # -*- mode: snippet -*-
-# name: Astro Component Base
-# key: astro
+# name: Astro Component
+# key: comp
 # --
 ---
 interface Props {
@@ -10,6 +10,6 @@ interface Props {
 const { $1 } = Astro.props;
 ---
 
-<div class="$3">
+<${3:section} class="${4:container mx-auto}">
   $0
-</div>
+</$3>

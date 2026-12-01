@@ -2,7 +2,20 @@
 
 ;; Tema minimalista e fonte
 (setq doom-theme 'doom-one)
-;; (setq doom-font (font-spec :family "JetBrains Mono" :size 14))
+(setq doom-font (font-spec :family "Nerdwand Mono" :size 16))
+
+;; no audible or visual bell when emacs is mad
+(setq ring-bell-function 'ignore)
+
+;; Disable general exit confirmation (overrides Doom's default)
+(setq confirm-kill-emacs nil)
+
+;; Skip confirmation for running background processes
+(setq confirm-kill-processes nil)
+
+;; Auto-save modified file-visiting buffers before exiting
+(add-hook 'kill-emacs-query-functions
+          (lambda () (save-some-buffers t) t))
 
 ;; --- 1. ASTRO & GRAMÁTICAS TREE-SITTER ---
 (after! treesit
@@ -11,6 +24,7 @@
           (css        ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-css"))
           (javascript ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-javascript") "master" "src")
           (json       ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-json"))
+          (html       ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-html"))
           (tsx        ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-typescript") "master" "tsx/src")
           (typescript ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-typescript") "master" "typescript/src"))))
 
@@ -24,17 +38,14 @@
 
 ;; --- 2. LSP-MODE (ENXUTO) + TAILWINDCSS V4 + BIOME LSP ---
 (after! lsp-mode
-  ;; Interface limpa e minimalista
   (setq lsp-headerline-breadcrumb-enable nil
         lsp-ui-doc-enable nil
         lsp-ui-sideline-enable nil
         lsp-lens-enable nil
         lsp-idle-delay 0.2)
 
-  ;; Permite que o Biome LSP rode em paralelo com astro-ls, ts-ls e tailwindcss
   (setq lsp-biome-add-on-mode t)
 
-  ;; Resolve o caminho do TypeScript SDK (local do projeto ou global) para o astro-ls
   (setq lsp-astro-tsdk
         (or
          (let* ((root (lsp-workspace-root))
@@ -45,7 +56,6 @@
 (use-package! lsp-tailwindcss
   :after lsp-mode
   :init
-  ;; Permite rodar o Tailwind v4 em paralelo com astro-ls, ts-ls e biome
   (setq lsp-tailwindcss-add-on-mode t)
   :config
   (add-to-list 'lsp-language-id-configuration '(astro-ts-mode . "astro"))
@@ -59,15 +69,14 @@
   (setf (alist-get 'biome apheleia-formatters)
         '("npx" "@biomejs/biome" "check" "--write" "--stdin-file-path" filepath))
 
-  ;; BiomeJS para Astro, JS, TS, TSX, JSON e CSS
   (setf (alist-get 'astro-ts-mode apheleia-mode-alist) 'biome)
   (setf (alist-get 'typescript-ts-mode apheleia-mode-alist) 'biome)
   (setf (alist-get 'tsx-ts-mode apheleia-mode-alist) 'biome)
   (setf (alist-get 'js-ts-mode apheleia-mode-alist) 'biome)
   (setf (alist-get 'json-ts-mode apheleia-mode-alist) 'biome)
   (setf (alist-get 'css-ts-mode apheleia-mode-alist) 'biome)
+  (setf (alist-get 'html-ts-mode apheleia-mode-alist) 'biome)
 
-  ;; Prettier apenas para Markdown
   (setf (alist-get 'markdown-mode apheleia-mode-alist) 'prettier))
 
 ;; --- 4. SNIPPETS (YASNIPPET + EVIL) ---
@@ -98,7 +107,6 @@
       :desc "Buscar texto no projeto"           "/" #'+default/search-project
       :desc "Alternar entre buffers abertos"    "," #'switch-to-buffer)
 
-;; Atalhos diretos no Modo Normal (estilo Vim)
 (map! :n "g d" #'lsp-find-definition
       :n "g r" #'lsp-find-references
       :n "K"   #'lsp-describe-thing-at-point

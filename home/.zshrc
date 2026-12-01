@@ -6,20 +6,12 @@ path=(
 	/opt/local/sbin
 	$HOME/nvim-macos-x86_64/bin
 	$HOME/.local/bin
+  $HOME/.config/emacs/bin
 	$path
 )
 export PATH
 
-# Emacs fora do PATH padrão (MacPorts já está acima)
-if ! command -v emacs >/dev/null; then
-	if [ -x "/Applications/Emacs.app/Contents/MacOS/Emacs" ]; then
-		path=(/Applications/Emacs.app/Contents/MacOS /Applications/Emacs.app/Contents/MacOS/bin $path)
-	elif [ -x "/Applications/MacPorts/Emacs.app/Contents/MacOS/Emacs" ]; then
-		path=(/Applications/MacPorts/Emacs.app/Contents/MacOS /Applications/MacPorts/Emacs.app/Contents/MacOS/bin $path)
-	else
-		echo "GNU Emacs não encontrado. Instale o Emacs 31.1 (emacsformacosx.com) em /Applications." >&2
-	fi
-fi
+# alias emacs="/Applications/MacPorts/Emacs.app/Contents/MacOS/Emacs -nw"
 
 # ---------------------------------------------------------------- Shell
 export CLICOLOR=1
@@ -49,7 +41,6 @@ SAVEHIST=50000
 setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE EXTENDED_HISTORY
 
 # ---------------------------------------------------------------- Prompt
-# Macos = ""
 autoload -Uz colors && colors
 setopt PROMPT_SUBST
 

@@ -37,24 +37,11 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
-      "a11y": {
-        "noSvgWithoutTitle": "error",
-        "noStaticElementInteractions": "error",
-        "useAltText": "error",
-        "useButtonType": "error",
-        "useKeyWithClickEvents": "error",
-        "useMediaCaption": "error",
-        "useSemanticElements": "error"
-      },
-      "correctness": {
-        "noUnusedFunctionParameters": "error",
-        "noUnusedVariables": "error",
-        "useExhaustiveDependencies": "error"
-      },
-      "suspicious": {
-        "noArrayIndexKey": "error",
-        "noExplicitAny": "error",
-        "noShadowRestrictedNames": "error"
+      "nursery": {
+        "useTailwindSortedClasses": {
+          "level": "warn",
+          "fix": "safe"
+        }
       }
     }
   },
@@ -67,7 +54,8 @@
     "enabled": true,
     "actions": {
       "source": {
-        "organizeImports": "on"
+        "organizeImports": "on",
+        "noDuplicateClasses": "on"
       }
     }
   },
@@ -101,5 +89,8 @@
     "parser": {
       "tailwindDirectives": true
     }
+  },
+  "tailwind": {
+    "stylesheet": "./src/styles/global.css"
   }
 }
