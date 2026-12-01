@@ -43,7 +43,7 @@
        emacs-lisp        ; para editar esta configuração
        (javascript +lsp +tree-sitter) ; cobre JS, TS, TSX/React
        (json +lsp +tree-sitter)       ; suporte a JSON
-       (markdown +tree-sitter)        ; suporte a :qMarkdown
+       (markdown +tree-sitter)        ; suporte a Markdown
        (web +lsp +tree-sitter)        ; cobre HTML, CSS e base web
        sh                ; she sells {ba,z,fi}sh shells on the C xor
        
