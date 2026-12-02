@@ -6,7 +6,7 @@
 (doom! :input
 
        :completion
-       company           ; autocompletar
+       (corfu +orderless)  ; complete with cap(f), cape and a flying feather!
        vertico           ; busca rápida de arquivos e comandos
 
        :ui

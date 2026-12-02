@@ -20,28 +20,23 @@
 (add-hook 'kill-emacs-query-functions
           (lambda () (save-some-buffers t) t))
 
+(add-to-list 'initial-frame-alist '(fullscreen . maximized))
+
 (after! evil
-  (setq evil-normal-state-cursor '(box "#b6e63e")
+  (setq evil-default-state-cursor '(box "#b6e63e")
+        evil-normal-state-cursor '(box "#b6e63e")
         evil-insert-state-cursor '(bar "#66d9ef")
         evil-visual-state-cursor '(box "#e2c770")
-        evil-replace-state-cursor '(box "#fb2874")))
+        evil-replace-state-cursor '(box "#fb2874")
+        evil-operator-state-cursor '(box "#fb2874")))
 
-;; (setq evil-default-state-cursor  '(box "cyan3")
-;;       evil-normal-state-cursor   '(box "cyan3")
-;;       evil-insert-state-cursor   '(bar "green3")
-;;       evil-visual-state-cursor   '(box "OrangeRed2")
-;;       evil-replace-state-cursor  '(hbar "red2")
-;;       evil-operator-state-cursor '(box "red2"))
 
 ;; --- BANNER DO DASHBOARD: "DOOM EMACS" (ASCII puro, igual no terminal e na GUI) ---
-;; No Doom atual o módulo é `:ui dashboard' e as variáveis são `+dashboard-*'.
-;; `+dashboard-ascii-banner-fn' deve devolver uma string; o próprio widget cuida
-;; da centralização. Com `fancy-splash-image' nil, a GUI também usa o ASCII.
 (defun my/dashboard-ascii-banner ()
   "Devolve o banner \"DOOM EMACS\" como string."
   (propertize
    (string-join
-    '("DOOM EMACS"))
+    '("( :doom emacs )"))
    'face '+dashboard-banner))
 
 (setq fancy-splash-image nil
