@@ -1,32 +1,49 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
-;;; Dados do Usuário
+;;; 1. Identidade & Comportamento Geral
 (setq user-full-name "Sergio Dobri"
-      user-mail-address "sergiodobri@gmail.com") ; Usado pelo Magit e e-mail
+      user-mail-address "sergiodobri@gmail.com" ; Usado pelo Magit e e-mail
+      ring-bell-function 'ignore                ; Desativa alertas sonoros e visuais
+      confirm-kill-emacs nil                    ; Fecha o Emacs sem pedir confirmação
+      confirm-kill-processes nil)               ; Encerra processos em segundo plano sem perguntar
 
-;; Tema minimalista e fonte
-(setq doom-theme 'doom-one)
-(setq doom-font (font-spec :family "Nerdwand Mono" :size 16))
-
-;; no audible or visual bell when emacs is mad
-(setq ring-bell-function 'ignore)
-
-;; Disable general exit confirmation (overrides Doom's default)
-(setq confirm-kill-emacs nil)
-
-;; Skip confirmation for running background processes
-(setq confirm-kill-processes nil)
-
-;; Auto-save modified file-visiting buffers before exiting
+;; Salva automaticamente os arquivos modificados antes de sair
 (add-hook 'kill-emacs-query-functions
           (lambda () (save-some-buffers t) t))
 
 ;; Inicia todas as janelas (frames) maximizadas
 (add-to-list 'default-frame-alist '(fullscreen . maximized))
 
-;;; Aparência do Cursor (Evil Mode)
+;;; 2. Aparência, Tema & Dashboard
+(setq doom-theme 'doom-one
+      doom-font (font-spec :family "Nerdwand Mono" :size 16))
+
+;; Banner ASCII do Dashboard ("( :doom emacs )" em branco e vermelho)
+(defun my/dashboard-ascii-banner ()
+  "Devolve o banner com \":doom\" em vermelho e o restante em branco."
+  (concat
+   (propertize "( " 'face '(:foreground "#ffffff"))
+   (propertize ":doom" 'face '(:foreground "#ff5555" :weight bold))
+   (propertize " emacs )" 'face '(:foreground "#ffffff"))))
+
+(setq fancy-splash-image nil
+      +dashboard-ascii-banner-fn #'my/dashboard-ascii-banner)
+
+;; Configuração da Modeline (barra inferior)
+(after! doom-modeline
+  (setq doom-modeline-icon t                    ; Habilita ícones na modeline
+        doom-modeline-major-mode-icon t         ; Exibe o ícone do tipo de arquivo atual
+        doom-modeline-major-mode-color-icon t)) ; Colore o ícone do arquivo
+
+;; Ícone oficial do Astro (Devicon)
+(after! nerd-icons
+  (add-to-list 'nerd-icons-extension-icon-alist
+               '("astro" nerd-icons-devicon "nf-dev-astro" :face nerd-icons-orange))
+  (add-to-list 'nerd-icons-mode-icon-alist
+               '(astro-ts-mode nerd-icons-devicon "nf-dev-astro" :face nerd-icons-orange)))
+
+;;; 3. Cursor (Evil Mode - GUI & Terminal)
 (after! evil
-  ;; Define o formato e a cor (hexadecimal) do cursor para cada modo do Evil
   (setq evil-default-state-cursor '(box "#b6e63e")   ; Padrão (bloco verde)
         evil-normal-state-cursor '(box "#b6e63e")    ; Modo Normal (bloco verde)
         evil-insert-state-cursor '(bar "#66d9ef")    ; Modo Inserção (barra ciano)
@@ -39,19 +56,24 @@
     (require 'evil-terminal-cursor-changer)
     (evil-terminal-cursor-changer-activate)))
 
-;; --- BANNER DO DASHBOARD: "DOOM EMACS" (ASCII puro, igual no terminal e na GUI) ---
-(defun my/dashboard-ascii-banner ()
-  "Devolve o banner \"DOOM EMACS\" como string."
-  (propertize
-   (string-join
-    '("( :doom emacs )"))
-   'face '+dashboard-banner))
+;;; 4. Navegação & Arquivos Ignorados
+;; Oculta .DS_Store e node_modules no Dired
+(after! dired-x
+  (setq dired-omit-files
+        (concat dired-omit-files "\\|^\\.DS_Store$\\|^\\.?node_modules$")))
+(add-hook 'dired-mode-hook #'dired-omit-mode)
 
-(setq fancy-splash-image nil
-      +dashboard-ascii-banner-fn #'my/dashboard-ascii-banner)
+;; Ignora .DS_Store e node_modules nas buscas de projeto
+(after! projectile
+  (add-to-list 'projectile-globally-ignored-files ".DS_Store")
+  (add-to-list 'projectile-globally-ignored-directories "node_modules")
+  (add-to-list 'projectile-globally-ignored-directories ".node_modules"))
 
+;; Oculta também no autocompletar de arquivos (find-file / SPC .)
+(setq completion-ignored-extensions
+      (append completion-ignored-extensions '(".DS_Store" "node_modules/" ".node_modules/")))
 
-;; --- 1. ASTRO & GRAMÁTICAS TREE-SITTER ---
+;;; 5. Linguagens & Tree-sitter (Astro, TS, TSX)
 (after! treesit
   (setq treesit-language-source-alist
         `((astro      ,(concat "https://github.com" "/" "virchau13/tree-sitter-astro"))
@@ -70,23 +92,17 @@
 (add-to-list 'auto-mode-alist '("\\.tsx\\'" . tsx-ts-mode))
 (add-to-list 'auto-mode-alist '("\\.ts\\'" . typescript-ts-mode))
 
-;; --- 2. LSP-MODE (ENXUTO) + TAILWINDCSS V4 + BIOME LSP ---
+;;; 6. LSP-Mode, Tailwind CSS v4 & Biome
 (after! lsp-mode
   ;; Interface limpa e minimalista
   (setq lsp-headerline-breadcrumb-enable nil
         lsp-ui-doc-enable nil
         lsp-ui-sideline-enable nil
         lsp-lens-enable nil
-        lsp-idle-delay 0.2)
+        lsp-idle-delay 0.2
+        lsp-biome-add-on-mode t)) ; Roda Biome LSP em paralelo com astro-ls, ts-ls e tailwind
 
-  ;; Permite que o Biome LSP rode em paralelo com astro-ls, ts-ls e tailwindcss
-  (setq lsp-biome-add-on-mode t)
-
-  )
-
-;; Resolve o caminho do TypeScript SDK (local do projeto ou global) para o astro-ls.
-;; Roda ao abrir cada buffer Astro (antes do lsp-deferred), e não ao carregar o
-;; lsp-mode, quando ainda não existe workspace. O `npm root -g' é cacheado.
+;; Resolve o caminho do TypeScript SDK (local do projeto ou global) para o astro-ls
 (defvar my/npm-global-tsdk 'unset
   "Cache do caminho global do TypeScript SDK (nil se não encontrado).")
 
@@ -106,11 +122,11 @@
 
 (add-hook 'astro-ts-mode-hook #'my/astro-set-tsdk -90)
 
+;; Tailwind CSS v4
 (use-package! lsp-tailwindcss
   :after lsp-mode
   :init
-  ;; Permite rodar o Tailwind v4 em paralelo com astro-ls, ts-ls e biome
-  (setq lsp-tailwindcss-add-on-mode t)
+  (setq lsp-tailwindcss-add-on-mode t) ; Roda em paralelo com astro-ls, ts-ls e biome
   :config
   (add-to-list 'lsp-language-id-configuration '(astro-ts-mode . "astro"))
   (add-to-list 'lsp-tailwindcss-major-modes 'astro-ts-mode)
@@ -118,12 +134,12 @@
   (add-to-list 'lsp-tailwindcss-major-modes 'typescript-ts-mode)
   (add-to-list 'lsp-tailwindcss-major-modes 'web-mode))
 
-;; --- 3. FORMATAÇÃO + AUTO-FIX & IMPORTS (100% BIOMEJS) ---
+;;; 7. Formatação & Auto-fix (Apheleia + BiomeJS)
 (after! apheleia
   (setf (alist-get 'biome apheleia-formatters)
         '("apheleia-npx" "biome" "check" "--write" "--stdin-file-path" filepath))
 
-  ;; BiomeJS para Astro, JS, TS, TSX, JSON e CSS (HTML fica de fora: suporte do Biome ainda é limitado)
+  ;; BiomeJS para Astro, JS, TS, TSX, JSON e CSS (HTML excluído por suporte ainda limitado)
   (setf (alist-get 'astro-ts-mode apheleia-mode-alist) 'biome)
   (setf (alist-get 'typescript-ts-mode apheleia-mode-alist) 'biome)
   (setf (alist-get 'tsx-ts-mode apheleia-mode-alist) 'biome)
@@ -134,7 +150,7 @@
   ;; Prettier apenas para Markdown
   (setf (alist-get 'markdown-mode apheleia-mode-alist) 'prettier))
 
-;; --- 4. SNIPPETS (YASNIPPET + EVIL) ---
+;;; 8. Autocompletar & Snippets (Company + Yasnippet)
 (after! yasnippet
   (define-key yas-minor-mode-map (kbd "TAB") yas-maybe-expand)
   (define-key yas-minor-mode-map (kbd "<tab>") yas-maybe-expand))
@@ -145,7 +161,7 @@
           (prog-mode (:separate company-capf company-yasnippet))
           (conf-mode (:separate company-capf company-dabbrev-code company-yasnippet)))))
 
-;; --- 5. ATALHOS CUSTOMIZADOS (EVIL + LSP-MODE) ---
+;;; 9. Atalhos Customizados (Leader & Modo Normal)
 (map! :leader
       (:prefix ("c" . "code")
        :desc "Formatar e corrigir (Biome)"      "f" #'+format/buffer
@@ -162,8 +178,7 @@
       :desc "Buscar texto no projeto"           "/" #'+default/search-project
       :desc "Alternar entre buffers abertos"    "," #'switch-to-buffer)
 
-;; Atalhos diretos no Modo Normal (estilo Vim)
-;; `g d', `g r' e `K' ficam com o padrão do Doom (+lookup), que usa o LSP quando
-;; ativo e cai para outros backends nos demais buffers.
+;; Navegação entre diagnósticos/erros no Modo Normal (estilo Vim)
+;; (`gd`, `gr` e `K` mantêm o padrão +lookup do Doom)
 (map! :n "[ d" #'flycheck-previous-error
       :n "] d" #'flycheck-next-error)
