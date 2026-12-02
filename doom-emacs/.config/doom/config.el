@@ -44,7 +44,7 @@
 
 ;;; 3. Cursor (Evil Mode - GUI & Terminal)
 (after! evil
-  (setq evil-default-state-cursor '(box "#b6e63e")   ; Padrão (bloco verde)
+  (setq evil-default-cursor '(box "#b6e63e")         ; Padrão (bloco verde)
         evil-normal-state-cursor '(box "#b6e63e")    ; Modo Normal (bloco verde)
         evil-insert-state-cursor '(bar "#66d9ef")    ; Modo Inserção (barra ciano)
         evil-visual-state-cursor '(box "#e2c770")    ; Modo Visual (bloco amarelo)
@@ -66,8 +66,7 @@
 ;; Ignora .DS_Store e node_modules nas buscas de projeto
 (after! projectile
   (add-to-list 'projectile-globally-ignored-files ".DS_Store")
-  (add-to-list 'projectile-globally-ignored-directories "node_modules")
-  (add-to-list 'projectile-globally-ignored-directories ".node_modules"))
+  (add-to-list 'projectile-globally-ignored-directories "node_modules"))
 
 ;; Oculta também no autocompletar de arquivos (find-file / SPC .)
 (setq completion-ignored-extensions

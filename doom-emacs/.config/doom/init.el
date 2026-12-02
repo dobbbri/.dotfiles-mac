@@ -40,6 +40,9 @@
        magit             ; interface git
        tree-sitter       ; suporte nativo ao Tree-sitter
 
+       :os
+       (:if (featurep :system 'macos) macos)  ; improve compatibility with macOS
+
        :lang
        emacs-lisp        ; para editar esta configuração
        (javascript +lsp +tree-sitter) ; cobre JS, TS, TSX/React
