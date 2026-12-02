@@ -1,7 +1,8 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
+;;; Dados do Usuário
 (setq user-full-name "Sergio Dobri"
-      user-mail-address "sergiodobri@gmail.com")
+      user-mail-address "sergiodobri@gmail.com") ; Usado pelo Magit e e-mail
 
 ;; Tema minimalista e fonte
 (setq doom-theme 'doom-one)
@@ -20,16 +21,23 @@
 (add-hook 'kill-emacs-query-functions
           (lambda () (save-some-buffers t) t))
 
-(add-to-list 'initial-frame-alist '(fullscreen . maximized))
+;; Inicia todas as janelas (frames) maximizadas
+(add-to-list 'default-frame-alist '(fullscreen . maximized))
 
+;;; Aparência do Cursor (Evil Mode)
 (after! evil
-  (setq evil-default-state-cursor '(box "#b6e63e")
-        evil-normal-state-cursor '(box "#b6e63e")
-        evil-insert-state-cursor '(bar "#66d9ef")
-        evil-visual-state-cursor '(box "#e2c770")
-        evil-replace-state-cursor '(box "#fb2874")
-        evil-operator-state-cursor '(box "#fb2874")))
+  ;; Define o formato e a cor (hexadecimal) do cursor para cada modo do Evil
+  (setq evil-default-state-cursor '(box "#b6e63e")   ; Padrão (bloco verde)
+        evil-normal-state-cursor '(box "#b6e63e")    ; Modo Normal (bloco verde)
+        evil-insert-state-cursor '(bar "#66d9ef")    ; Modo Inserção (barra ciano)
+        evil-visual-state-cursor '(box "#e2c770")    ; Modo Visual (bloco amarelo)
+        evil-replace-state-cursor '(box "#fb2874")   ; Modo Substituição (bloco rosa)
+        evil-operator-state-cursor '(box "#fb2874")) ; Modo Operador (bloco rosa)
 
+  ;; Habilita a mudança de cor e formato do cursor quando rodar no terminal
+  (unless (display-graphic-p)
+    (require 'evil-terminal-cursor-changer)
+    (evil-terminal-cursor-changer-activate)))
 
 ;; --- BANNER DO DASHBOARD: "DOOM EMACS" (ASCII puro, igual no terminal e na GUI) ---
 (defun my/dashboard-ascii-banner ()
