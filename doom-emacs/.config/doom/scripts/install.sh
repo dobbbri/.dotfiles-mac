@@ -4,7 +4,7 @@ set -euo pipefail
 DOOM_REPO="https://github.com/doomemacs/doomemacs"
 EMACS_DIR="$HOME/.config/emacs"
 DOOM_DIR="$HOME/.config/doom"
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
+DOTFILES_DOOM_DIR="$HOME/.dotfiles-mac/doom-emacs/.config/doom/"
 
 echo "🚀 Iniciando instalação do ambiente Doom Emacs..."
 
@@ -42,9 +42,9 @@ if [ -d "$DOOM_DIR" ] && [ ! -L "$DOOM_DIR" ]; then
     mv "$DOOM_DIR" "$BACKUP_DIR"
 fi
 
-if [ "$DOTFILES_DIR" != "$DOOM_DIR" ]; then
-    ln -sfn "$DOTFILES_DIR" "$DOOM_DIR"
-    echo "🔗 Link simbólico criado: $DOOM_DIR -> $DOTFILES_DIR"
+if [ "$DOTFILES_DOOM_DIR" != "$DOOM_DIR" ]; then
+    ln -sfn "$DOTFILES_DOOM_DIR" "$DOOM_DIR"
+    echo "🔗 Link simbólico criado: $DOOM_DIR -> $DOTFILES_DOOM_DIR"
 fi
 
 if [ -f "$HOME/.zshrc" ] && ! grep -q '.config/emacs/bin' "$HOME/.zshrc"; then
@@ -55,7 +55,7 @@ fi
 export PATH="$EMACS_DIR/bin:$PATH"
 if [ ! -d "$EMACS_DIR/.local" ]; then
     echo "⚙️  Executando doom install..."
-    doom install --no-config --no-fonts
+    doom install --no-config
 fi
 
 echo "🔄 Sincronizando pacotes (doom sync)..."

@@ -11,7 +11,7 @@
 
        :ui
        doom              ; tema padrão limpo
-       doom-dashboard    ; tela inicial minimalista
+       dashboard         ; tela inicial minimalista (antes chamado doom-dashboard)
        hl-todo           ; destaca TODO/FIXME
        modeline          ; barra de status enxuta
        ophints           ; feedback visual ao editar
@@ -35,6 +35,7 @@
        syntax            ; verificação de erros em tempo real
 
        :tools
+       lookup            ; gd, K e afins (usa o LSP quando ativo)
        lsp               ; lsp-mode nativo (múltiplos servidores simultâneos)
        magit             ; interface git
        tree-sitter       ; suporte nativo ao Tree-sitter

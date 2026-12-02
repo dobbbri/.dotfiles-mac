@@ -1,5 +1,8 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
+(setq user-full-name "Sergio Dobri"
+      user-mail-address "sergiodobri@gmail.com")
+
 ;; Tema minimalista e fonte
 (setq doom-theme 'doom-one)
 (setq doom-font (font-spec :family "Nerdwand Mono" :size 16))
@@ -17,29 +20,32 @@
 (add-hook 'kill-emacs-query-functions
           (lambda () (save-some-buffers t) t))
 
-;; --- BANNER DO DASHBOARD: "DOOM EMACS" (ASCII puro, igual no terminal e na GUI) ---
-(defun my/doom-dashboard-banner ()
-  "Insere o banner \"DOOM EMACS\" centralizado no dashboard."
-  (let* ((banner
-          '(" ____   ___   ___  __  __   _____ __  __    _    ____ ____"
-            "|  _ \\ / _ \\ / _ \\|  \\/  | | ____|  \\/  |  / \\  / ___/ ___|"
-            "| | | | | | | | | | |\\/| | |  _| | |\\/| | / _ \\| |   \\___ \\"
-            "| |_| | |_| | |_| | |  | | | |___| |  | |/ ___ \\ |___ ___) |"
-            "|____/ \\___/ \\___/|_|  |_| |_____|_|  |_/_/   \\_\\____|____/"))
-         (width (apply #'max (mapcar #'length banner)))
-         (start (point)))
-    (dolist (line banner)
-      (insert (+doom-dashboard--center
-               +doom-dashboard--width
-               (concat line (make-string (- width (length line)) ?\s)))
-              "\n"))
-    (put-text-property start (point) 'face 'doom-dashboard-banner)))
+(after! evil
+  (setq evil-normal-state-cursor '(box "#b6e63e")
+        evil-insert-state-cursor '(bar "#66d9ef")
+        evil-visual-state-cursor '(box "#e2c770")
+        evil-replace-state-cursor '(box "#fb2874")))
 
-;; Substitui o widget padrão (imagem na GUI, logo ASCII no terminal) pelo nosso,
-;; que ignora `fancy-splash-image' e vale para os dois modos. Usamos advice em vez
-;; de mexer em `+doom-dashboard-functions', que ainda não existe quando este
-;; arquivo é carregado; o advice é aplicado assim que a função for definida.
-(advice-add #'doom-dashboard-widget-banner :override #'my/doom-dashboard-banner)
+;; (setq evil-default-state-cursor  '(box "cyan3")
+;;       evil-normal-state-cursor   '(box "cyan3")
+;;       evil-insert-state-cursor   '(bar "green3")
+;;       evil-visual-state-cursor   '(box "OrangeRed2")
+;;       evil-replace-state-cursor  '(hbar "red2")
+;;       evil-operator-state-cursor '(box "red2"))
+
+;; --- BANNER DO DASHBOARD: "DOOM EMACS" (ASCII puro, igual no terminal e na GUI) ---
+;; No Doom atual o módulo é `:ui dashboard' e as variáveis são `+dashboard-*'.
+;; `+dashboard-ascii-banner-fn' deve devolver uma string; o próprio widget cuida
+;; da centralização. Com `fancy-splash-image' nil, a GUI também usa o ASCII.
+(defun my/dashboard-ascii-banner ()
+  "Devolve o banner \"DOOM EMACS\" como string."
+  (propertize
+   (string-join
+    '("DOOM EMACS"))
+   'face '+dashboard-banner))
+
+(setq fancy-splash-image nil
+      +dashboard-ascii-banner-fn #'my/dashboard-ascii-banner)
 
 
 ;; --- 1. ASTRO & GRAMÁTICAS TREE-SITTER ---
