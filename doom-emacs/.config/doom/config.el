@@ -8,8 +8,12 @@
       confirm-kill-processes nil)               ; Encerra processos em segundo plano sem perguntar
 
 ;; Salva automaticamente os arquivos modificados antes de sair
-(add-hook 'kill-emacs-query-functions
-          (lambda () (save-some-buffers t) t))
+(defun my/save-all-buffers-on-exit ()
+  "Salva todos os buffers modificados sem perguntar e libera o encerramento."
+  (save-some-buffers t)
+  t)
+
+(add-hook 'kill-emacs-query-functions #'my/save-all-buffers-on-exit)
 
 ;; Inicia todas as janelas (frames) maximizadas
 (add-to-list 'default-frame-alist '(fullscreen . maximized))
@@ -73,15 +77,17 @@
       (append completion-ignored-extensions '(".DS_Store" "node_modules/" ".node_modules/")))
 
 ;;; 5. Linguagens & Tree-sitter (Astro, TS, TSX)
+;; Gramáticas: para Astro, prefira `M-x astro-ts-mode-install-grammar' (usa as
+;; revisões que o pacote espera). A lista abaixo serve para as demais.
 (after! treesit
   (setq treesit-language-source-alist
-        `((astro      ,(concat "https://github.com" "/" "virchau13/tree-sitter-astro"))
-          (css        ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-css"))
-          (javascript ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-javascript") "master" "src")
-          (json       ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-json"))
-          (html       ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-html"))
-          (tsx        ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-typescript") "master" "tsx/src")
-          (typescript ,(concat "https://github.com" "/" "tree-sitter/tree-sitter-typescript") "master" "typescript/src"))))
+        '((astro      "https://github.com/virchau13/tree-sitter-astro")
+          (css        "https://github.com/tree-sitter/tree-sitter-css")
+          (javascript "https://github.com/tree-sitter/tree-sitter-javascript" "master" "src")
+          (json       "https://github.com/tree-sitter/tree-sitter-json")
+          (html       "https://github.com/tree-sitter/tree-sitter-html")
+          (tsx        "https://github.com/tree-sitter/tree-sitter-typescript" "master" "tsx/src")
+          (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src"))))
 
 (use-package! astro-ts-mode
   :mode "\\.astro\\'"
@@ -99,7 +105,10 @@
         lsp-ui-sideline-enable nil
         lsp-lens-enable nil
         lsp-idle-delay 0.2
-        lsp-biome-add-on-mode t)) ; Roda Biome LSP em paralelo com astro-ls, ts-ls e tailwind
+        lsp-biome-add-on-mode t) ; Roda Biome LSP em paralelo com astro-ls, ts-ls e tailwind
+
+  ;; Associa o modo Tree-sitter do Astro ao language id do astro-ls
+  (add-to-list 'lsp-language-id-configuration '(astro-ts-mode . "astro")))
 
 ;; Resolve o caminho do TypeScript SDK (local do projeto ou global) para o astro-ls
 (defvar my/npm-global-tsdk 'unset
@@ -113,13 +122,22 @@
             (and (file-directory-p dir) dir))))
   my/npm-global-tsdk)
 
-(defun my/astro-set-tsdk ()
-  (let* ((root (or (doom-project-root) default-directory))
-         (local (expand-file-name "node_modules/typescript/lib" root)))
-    (setq lsp-astro-tsdk
-          (if (file-directory-p local) local (my/npm-global-tsdk)))))
+(defun my/astro-initialization-options ()
+  "Opções de inicialização do astro-ls com o TypeScript SDK local ou global.
+Substitui `lsp-astro--get-initialization-options', que só procura em
+<raiz-do-workspace>/node_modules e não tem fallback global."
+  (let* ((local-root (locate-dominating-file default-directory
+                                             "node_modules/typescript/lib"))
+         (tsdk (if local-root
+                   (expand-file-name "node_modules/typescript/lib" local-root)
+                 (my/npm-global-tsdk))))
+    (if tsdk
+        `(:typescript (:tsdk ,tsdk))
+      (lsp-warn "Não foi possível localizar o TypeScript SDK para o astro-ls"))))
 
-(add-hook 'astro-ts-mode-hook #'my/astro-set-tsdk -90)
+(after! lsp-astro
+  (advice-add 'lsp-astro--get-initialization-options
+              :override #'my/astro-initialization-options))
 
 ;; Tailwind CSS v4
 (use-package! lsp-tailwindcss
@@ -127,16 +145,18 @@
   :init
   (setq lsp-tailwindcss-add-on-mode t) ; Roda em paralelo com astro-ls, ts-ls e biome
   :config
-  (add-to-list 'lsp-language-id-configuration '(astro-ts-mode . "astro"))
   (add-to-list 'lsp-tailwindcss-major-modes 'astro-ts-mode)
   (add-to-list 'lsp-tailwindcss-major-modes 'tsx-ts-mode)
   (add-to-list 'lsp-tailwindcss-major-modes 'typescript-ts-mode)
   (add-to-list 'lsp-tailwindcss-major-modes 'web-mode))
 
-;;; 7. Formatação & Auto-fix (Apheleia + BiomeJS)
+;;; 7. Formatação (Apheleia + BiomeJS)
+;; Usa o Apheleia (e não o formatador do LSP) como formatador oficial no save.
+(setq +format-with-lsp nil)
+
 (after! apheleia
-  (setf (alist-get 'biome apheleia-formatters)
-        '("apheleia-npx" "biome" "check" "--write" "--stdin-file-path" filepath))
+  ;; Usa o formatador `biome' que já vem no Apheleia (biome format).
+  ;; Correções automáticas ficam em `SPC c a' (code actions do LSP).
 
   ;; BiomeJS para Astro, JS, TS, TSX, JSON e CSS (HTML excluído por suporte ainda limitado)
   (setf (alist-get 'astro-ts-mode apheleia-mode-alist) 'biome)
@@ -149,28 +169,16 @@
   ;; Prettier apenas para Markdown
   (setf (alist-get 'markdown-mode apheleia-mode-alist) 'prettier))
 
-;;; 8. Autocompletar & Snippets (Company + Yasnippet)
-(after! yasnippet
-  (define-key yas-minor-mode-map (kbd "TAB") yas-maybe-expand)
-  (define-key yas-minor-mode-map (kbd "<tab>") yas-maybe-expand))
-
-(after! company
-  (setq +company-backend-alist
-        '((text-mode (:separate company-dabbrev company-yasnippet))
-          (prog-mode (:separate company-capf company-yasnippet))
-          (conf-mode (:separate company-capf company-dabbrev-code company-yasnippet)))))
-
-;;; 9. Atalhos Customizados (Leader & Modo Normal)
+;;; 8. Atalhos Customizados (Leader & Modo Normal)
 (map! :leader
       (:prefix ("c" . "code")
-       :desc "Formatar e corrigir (Biome)"      "f" #'+format/buffer
+       :desc "Formatar (Biome)"                    "f" #'+format/buffer
        :desc "Code Actions (Auto-fix/Imports)"  "a" #'lsp-execute-code-action
        :desc "Renomear símbolo no projeto"      "r" #'lsp-rename
        :desc "Organizar imports"                "o" #'lsp-organize-imports
        :desc "Reiniciar servidores LSP"         "R" #'lsp-workspace-restart)
 
       (:prefix ("f" . "file")
-       :desc "Buscar arquivo no projeto"        "f" #'projectile-find-file
        :desc "Arquivos recentes"                "r" #'recentf-open-files
        :desc "Alternar último arquivo"          "l" #'evil-switch-to-windows-last-buffer)
 
