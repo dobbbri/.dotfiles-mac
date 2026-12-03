@@ -9,7 +9,6 @@
 
 ;; Salva automaticamente os arquivos modificados antes de sair
 (defun my/save-all-buffers-on-exit ()
-  "Salva todos os buffers modificados sem perguntar e libera o encerramento."
   (save-some-buffers t)
   t)
 
@@ -24,7 +23,6 @@
 
 ;; Banner ASCII do Dashboard ("( :doom emacs )" em branco e vermelho)
 (defun my/dashboard-ascii-banner ()
-  "Devolve o banner com \":doom\" em vermelho e o restante em branco."
   (concat
    (propertize "( " 'face '(:foreground "#ffffff"))
    (propertize ":doom" 'face '(:foreground "#ff5555" :weight bold))
@@ -86,8 +84,26 @@
           (javascript "https://github.com/tree-sitter/tree-sitter-javascript" "master" "src")
           (json       "https://github.com/tree-sitter/tree-sitter-json")
           (html       "https://github.com/tree-sitter/tree-sitter-html")
+          (bash       "https://github.com/tree-sitter/tree-sitter-bash")
+          (yaml       "https://github.com/tree-sitter-grammars/tree-sitter-yaml")
+          (markdown        "https://github.com/tree-sitter-grammars/tree-sitter-markdown" "split_parser" "tree-sitter-markdown/src")
+          (markdown-inline "https://github.com/tree-sitter-grammars/tree-sitter-markdown" "split_parser" "tree-sitter-markdown-inline/src")
           (tsx        "https://github.com/tree-sitter/tree-sitter-typescript" "master" "tsx/src")
           (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src"))))
+
+;; Markdown com Tree-sitter: `markdown-ts-mode' é nativo no Emacs 31 e já
+;; associa .md/.markdown/.mdx sozinho (com fallback se faltar gramática).
+;; Requer as gramáticas `markdown' e `markdown-inline':
+;;   M-x treesit-install-language-grammar RET markdown RET
+;;   M-x treesit-install-language-grammar RET markdown-inline RET
+;; O remap só é ativado quando as duas gramáticas estão instaladas, para
+;; não quebrar o modo Markdown atual caso falte alguma.
+(require 'treesit nil t)
+(when (and (fboundp 'treesit-ready-p)
+           (treesit-ready-p 'markdown t)
+           (treesit-ready-p 'markdown-inline t))
+  (add-to-list 'major-mode-remap-alist '(markdown-mode . markdown-ts-mode))
+  (add-to-list 'major-mode-remap-alist '(gfm-mode . markdown-ts-mode)))
 
 (use-package! astro-ts-mode
   :mode "\\.astro\\'"
@@ -166,8 +182,11 @@ Substitui `lsp-astro--get-initialization-options', que só procura em
   (setf (alist-get 'json-ts-mode apheleia-mode-alist) 'biome)
   (setf (alist-get 'css-ts-mode apheleia-mode-alist) 'biome)
 
-  ;; Prettier apenas para Markdown
-  (setf (alist-get 'markdown-mode apheleia-mode-alist) 'prettier))
+  ;; Prettier apenas para Markdown (`markdown-ts-mode' não deriva de `markdown-mode';
+  ;; mantém as duas entradas para o caso de a gramática não estar instalada)
+  (setf (alist-get 'markdown-ts-mode apheleia-mode-alist) 'prettier)
+  (setf (alist-get 'markdown-mode apheleia-mode-alist) 'prettier)
+  (setf (alist-get 'gfm-mode apheleia-mode-alist) 'prettier))
 
 ;;; 8. Atalhos Customizados (Leader & Modo Normal)
 (map! :leader
