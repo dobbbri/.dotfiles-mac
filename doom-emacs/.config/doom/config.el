@@ -14,19 +14,34 @@
 
 (add-hook 'kill-emacs-query-functions #'my/save-all-buffers-on-exit)
 
-;; Inicia todas as janelas (frames) maximizadas
+;; emacsclient/daemon: `C-x C-c' e `:q' num frame cliente só fecham o frame e o
+;; `kill-emacs' (hook acima) não roda; então salva os arquivos ao fechar o frame.
+(add-hook 'delete-frame-functions (lambda (_frame) (save-some-buffers t)))
+
+;; Remove a mensagem "When done with this frame, type C-x #" dos frames cliente
+(after! server
+  (setq server-client-instructions nil))
+
+;; Daemon sempre ligado: limpa buffers parados (padrão: 3 dias) para poupar RAM
+(use-package! midnight
+  :config
+  (setq clean-buffer-list-delay-general 3)
+  (midnight-mode 1))
+
+;; Inicia todas as janelas (frames) maximizadas (vale também para `emacsclient -c')
 (add-to-list 'default-frame-alist '(fullscreen . maximized))
 
 ;;; 2. Aparência, Tema & Dashboard
-(setq doom-theme 'doom-one
+(setq doom-theme 'doom-molokai
       doom-font (font-spec :family "Nerdwand Mono" :size 16))
 
 ;; Banner ASCII do Dashboard ("( :doom emacs )" em branco e vermelho)
 (defun my/dashboard-ascii-banner ()
   (concat
-   (propertize "( " 'face '(:foreground "#ffffff"))
-   (propertize ":doom" 'face '(:foreground "#ff5555" :weight bold))
-   (propertize " emacs )" 'face '(:foreground "#ffffff"))))
+   (propertize "( " 'face '(:foreground "#545963"))
+   (propertize ":doom" 'face '(:foreground "#FF6C6B" :weight bold))
+   (propertize " emacs" 'face '(:foreground "#BBC2CF"))
+   (propertize " )" 'face '(:foreground "#545963"))))
 
 (setq fancy-splash-image nil
       +dashboard-ascii-banner-fn #'my/dashboard-ascii-banner)
@@ -53,10 +68,17 @@
         evil-replace-state-cursor '(box "#fb2874")   ; Modo Substituição (bloco rosa)
         evil-operator-state-cursor '(box "#fb2874")) ; Modo Operador (bloco rosa)
 
-  ;; Habilita a mudança de cor e formato do cursor quando rodar no terminal
-  (unless (display-graphic-p)
-    (require 'evil-terminal-cursor-changer)
-    (evil-terminal-cursor-changer-activate)))
+  ;; Habilita a mudança de cor e formato do cursor em frames de terminal.
+  ;; No daemon não há frame ao iniciar (`display-graphic-p' seria sempre nil),
+  ;; então a checagem roda a cada frame criado por `emacsclient -t'.
+  (defun my/activate-terminal-cursor (&optional frame)
+    (with-selected-frame (or frame (selected-frame))
+      (unless (display-graphic-p)
+        (require 'evil-terminal-cursor-changer)
+        (evil-terminal-cursor-changer-activate))))
+  (add-hook 'after-make-frame-functions #'my/activate-terminal-cursor)
+  (unless (daemonp)
+    (my/activate-terminal-cursor)))
 
 ;;; 4. Navegação & Arquivos Ignorados
 ;; Oculta .DS_Store e node_modules no Dired
@@ -121,6 +143,7 @@
         lsp-ui-sideline-enable nil
         lsp-lens-enable nil
         lsp-idle-delay 0.2
+        lsp-keep-workspace-alive nil ; Encerra os servidores ao fechar o último buffer do projeto (daemon)
         lsp-biome-add-on-mode t) ; Roda Biome LSP em paralelo com astro-ls, ts-ls e tailwind
 
   ;; Associa o modo Tree-sitter do Astro ao language id do astro-ls

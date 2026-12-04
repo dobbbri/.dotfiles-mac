@@ -69,5 +69,7 @@ fi
 # ---------------------------------------------------------------- aliases
 [[ ! -f $HOME/.zsh-aliases ]] || source $HOME/.zsh-aliases
 
+source $HOME/.dotfiles-mac/doom-emacs/.config/doom/scripts/emacsclient.zsh
+
 # ---------------------------------------------------------------- nvm
 [[ -s /opt/local/share/nvm/init-nvm.sh ]] && source /opt/local/share/nvm/init-nvm.sh

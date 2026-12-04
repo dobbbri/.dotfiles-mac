@@ -1,0 +1,7 @@
+# emacsclient + daemon
+# -a "" inicia o daemon automaticamente se ele não estiver rodando.
+alias e='emacsclient -c -n -a ""'   # novo frame GUI (não bloqueia o terminal)
+alias et='emacsclient -t -a ""'     # dentro do terminal
+alias erestart='launchctl kickstart -k gui/$(id -u)/org.gnu.emacs.daemon'  # após `doom sync'
+export EDITOR='emacsclient -t -a ""'
+export VISUAL='emacsclient -c -a ""'
