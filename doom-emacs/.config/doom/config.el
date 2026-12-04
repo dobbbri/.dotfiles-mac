@@ -32,16 +32,15 @@
 (add-to-list 'default-frame-alist '(fullscreen . maximized))
 
 ;;; 2. Aparência, Tema & Dashboard
-(setq doom-theme 'doom-molokai
+(setq doom-theme 'doom-one
       doom-font (font-spec :family "Nerdwand Mono" :size 16))
 
 ;; Banner ASCII do Dashboard ("( :doom emacs )" em branco e vermelho)
 (defun my/dashboard-ascii-banner ()
   (concat
-   (propertize "( " 'face '(:foreground "#545963"))
-   (propertize ":doom" 'face '(:foreground "#FF6C6B" :weight bold))
-   (propertize " emacs" 'face '(:foreground "#BBC2CF"))
-   (propertize " )" 'face '(:foreground "#545963"))))
+   (propertize "( " 'face '(:foreground "#ffffff"))
+   (propertize ":doom" 'face '(:foreground "#ff5555" :weight bold))
+   (propertize " emacs )" 'face '(:foreground "#ffffff"))))
 
 (setq fancy-splash-image nil
       +dashboard-ascii-banner-fn #'my/dashboard-ascii-banner)
@@ -121,6 +120,9 @@
 ;; O remap só é ativado quando as duas gramáticas estão instaladas, para
 ;; não quebrar o modo Markdown atual caso falte alguma.
 (require 'treesit nil t)
+;; Gramáticas instaladas pelo install.sh (fora do Doom; mesmo caminho de TS_DIR)
+(when (boundp 'treesit-extra-load-path)
+  (add-to-list 'treesit-extra-load-path (expand-file-name "~/.local/share/tree-sitter")))
 (when (and (fboundp 'treesit-ready-p)
            (treesit-ready-p 'markdown t)
            (treesit-ready-p 'markdown-inline t))
@@ -134,6 +136,11 @@
 ;; Garante que TSX/React e TypeScript usem os modos Tree-sitter nativos
 (add-to-list 'auto-mode-alist '("\\.tsx\\'" . tsx-ts-mode))
 (add-to-list 'auto-mode-alist '("\\.ts\\'" . typescript-ts-mode))
+
+;; Flycheck: sem checker para Markdown (markdown-ts-mode) nem para o *scratch*
+;; (lisp-interaction-mode); evita o aviso "no syntax checker" nesses buffers.
+(after! flycheck
+  (setq flycheck-global-modes '(not markdown-ts-mode lisp-interaction-mode)))
 
 ;;; 6. LSP-Mode, Tailwind CSS v4 & Biome
 (after! lsp-mode
