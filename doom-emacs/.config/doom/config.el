@@ -96,8 +96,8 @@
       (append completion-ignored-extensions '(".DS_Store" "node_modules/" ".node_modules/")))
 
 ;;; 5. Linguagens & Tree-sitter (Astro, TS, TSX)
-;; Gramáticas: para Astro, prefira `M-x astro-ts-mode-install-grammar' (usa as
-;; revisões que o pacote espera). A lista abaixo serve para as demais.
+;; Gramáticas: instaladas pelo install.sh em ~/.local/share/tree-sitter
+;; (`./install.sh grammars' repete só essa etapa; ou M-x treesit-install-language-grammar).
 (after! treesit
   (setq treesit-language-source-alist
         '((astro      "https://github.com/virchau13/tree-sitter-astro")
@@ -151,6 +151,7 @@
         lsp-lens-enable nil
         lsp-idle-delay 0.2
         lsp-keep-workspace-alive nil ; Encerra os servidores ao fechar o último buffer do projeto (daemon)
+        lsp-auto-guess-root t        ; Usa a raiz do projeto (projectile) em vez de perguntar a cada projeto novo
         lsp-biome-add-on-mode t) ; Roda Biome LSP em paralelo com astro-ls, ts-ls e tailwind
 
   ;; Associa o modo Tree-sitter do Astro ao language id do astro-ls

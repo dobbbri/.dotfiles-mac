@@ -172,11 +172,9 @@ if [ ! -d "$EMACS_DIR/.local" ]; then
     doom install --no-config
 fi
 
-echo "🔄 Sincronizando pacotes (doom sync)..."
-doom sync
-
-echo "🌐 Atualizando variáveis de ambiente do Doom (doom env)..."
-doom env
+# --env também regenera o arquivo de variáveis de ambiente (PATH do shell) do Doom
+echo "🔄 Sincronizando pacotes e variáveis de ambiente (doom sync --env)..."
+doom sync --env
 
 # Gramáticas do Tree-sitter
 install_grammars || echo "⚠️  Continuando sem todas as gramáticas."
