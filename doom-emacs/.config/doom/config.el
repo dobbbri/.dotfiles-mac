@@ -1,5 +1,11 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
+;; Gramáticas Tree-sitter instaladas pelo install.sh (fora do Doom; mesmo caminho de TS_DIR).
+;; Registrado logo no início, antes de qualquer *-ts-mode ser ativado na inicialização.
+(require 'treesit nil t)
+(when (boundp 'treesit-extra-load-path)
+  (add-to-list 'treesit-extra-load-path (expand-file-name "~/.local/share/tree-sitter")))
+
 ;;; 1. Identidade & Comportamento Geral
 (setq user-full-name "Sergio Dobri"
       user-mail-address "sergiodobri@gmail.com" ; Usado pelo Magit e e-mail
@@ -120,9 +126,6 @@
 ;; O remap só é ativado quando as duas gramáticas estão instaladas, para
 ;; não quebrar o modo Markdown atual caso falte alguma.
 (require 'treesit nil t)
-;; Gramáticas instaladas pelo install.sh (fora do Doom; mesmo caminho de TS_DIR)
-(when (boundp 'treesit-extra-load-path)
-  (add-to-list 'treesit-extra-load-path (expand-file-name "~/.local/share/tree-sitter")))
 (when (and (fboundp 'treesit-ready-p)
            (treesit-ready-p 'markdown t)
            (treesit-ready-p 'markdown-inline t))

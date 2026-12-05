@@ -66,10 +66,28 @@ if [ -d "$TS_DIR" ]; then
     fi
 fi
 
-# 5. Limpar entrada do PATH no ~/.zshrc (guarda backup em ~/.zshrc.bak)
-if [ -f "$HOME/.zshrc" ]; then
-    sed -i.bak '/\.config\/emacs\/bin/d' "$HOME/.zshrc"
-    echo "🔧 Entrada do Doom removida do ~/.zshrc (backup: ~/.zshrc.bak)"
+# 4b. Dados do Doom fora de ~/.config/emacs (perfis, sessões, estado)
+for d in "$HOME/.local/share/doom" "$HOME/.local/state/doom"; do
+    if [ -d "$d" ]; then
+        read -p "Remover também os dados do Doom em $d? [s/N] " rm_data
+        if [[ "$rm_data" =~ ^[sS]$ ]]; then
+            rm -rf "$d"
+            echo "🗑️  Removido $d"
+        fi
+    fi
+done
+
+# 5. Limpar entrada do PATH no ~/.zshrc
+# Se o .zshrc for um link (dotfiles/Stow), não altera: o sed -i do macOS recusa links
+# e editar o arquivo de origem mexeria no repositório de dotfiles.
+if [ -L "$HOME/.zshrc" ]; then
+    echo "ℹ️  ~/.zshrc é um link para os dotfiles; mantido como está."
+    echo "   Se o PATH do Doom estiver nele, o install.sh não o duplica."
+elif [ -f "$HOME/.zshrc" ]; then
+    # Remove só a linha exata criada pelo install.sh (entradas suas em listas de PATH ficam)
+    cp "$HOME/.zshrc" "$HOME/.zshrc.bak"
+    grep -vxF 'export PATH="$HOME/.config/emacs/bin:$PATH"' "$HOME/.zshrc.bak" > "$HOME/.zshrc" || true
+    echo "🔧 Linha do PATH do Doom removida do ~/.zshrc, se existia (backup: ~/.zshrc.bak)"
 fi
 
 echo "✅ Desinstalação concluída."
