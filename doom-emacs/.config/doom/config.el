@@ -118,7 +118,9 @@
 ;; Flycheck: sem checker para Markdown (markdown-ts-mode) nem para o *scratch*
 ;; (lisp-interaction-mode); evita o aviso "no syntax checker" nesses buffers.
 (after! flycheck
-  (setq flycheck-global-modes '(not markdown-ts-mode lisp-interaction-mode)))
+  (setq flycheck-global-modes '(not markdown-ts-mode lisp-interaction-mode))
+  ;; Sem ESLint: o Biome cuida de lint e formatação
+  (add-to-list 'flycheck-disabled-checkers 'javascript-eslint))
 
 ;;; 6. LSP-Mode, Tailwind CSS v4 & Biome
 (after! lsp-mode
@@ -132,7 +134,10 @@
         lsp-biome-add-on-mode t) ; Roda Biome LSP em paralelo com astro-ls, ts-ls e tailwind
 
   ;; Associa o modo Tree-sitter do Astro ao language id do astro-ls
-  (add-to-list 'lsp-language-id-configuration '(astro-ts-mode . "astro")))
+  (add-to-list 'lsp-language-id-configuration '(astro-ts-mode . "astro"))
+
+  ;; Sem ESLint: não inicia o servidor eslint (o Biome cuida de lint e formatação)
+  (add-to-list 'lsp-disabled-clients 'eslint))
 
 ;; Tailwind CSS v4
 (use-package! lsp-tailwindcss
