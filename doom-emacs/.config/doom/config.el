@@ -1,11 +1,5 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
-;; Gramáticas Tree-sitter instaladas pelo install.sh (fora do Doom; mesmo caminho de TS_DIR).
-;; Registrado logo no início, antes de qualquer *-ts-mode ser ativado na inicialização.
-(require 'treesit nil t)
-(when (boundp 'treesit-extra-load-path)
-  (add-to-list 'treesit-extra-load-path (expand-file-name "~/.local/share/tree-sitter")))
-
 ;;; 1. Identidade & Comportamento Geral
 (setq user-full-name "Sergio Dobri"
       user-mail-address "sergiodobri@gmail.com" ; Usado pelo Magit e e-mail
@@ -20,21 +14,7 @@
 
 (add-hook 'kill-emacs-query-functions #'my/save-all-buffers-on-exit)
 
-;; emacsclient/daemon: `C-x C-c' e `:q' num frame cliente só fecham o frame e o
-;; `kill-emacs' (hook acima) não roda; então salva os arquivos ao fechar o frame.
-(add-hook 'delete-frame-functions (lambda (_frame) (save-some-buffers t)))
-
-;; Remove a mensagem "When done with this frame, type C-x #" dos frames cliente
-(after! server
-  (setq server-client-instructions nil))
-
-;; Daemon sempre ligado: limpa buffers parados (padrão: 3 dias) para poupar RAM
-(use-package! midnight
-  :config
-  (setq clean-buffer-list-delay-general 3)
-  (midnight-mode 1))
-
-;; Inicia todas as janelas (frames) maximizadas (vale também para `emacsclient -c')
+;; Inicia todas as janelas (frames) maximizadas
 (add-to-list 'default-frame-alist '(fullscreen . maximized))
 
 ;;; 2. Aparência, Tema & Dashboard
@@ -73,17 +53,10 @@
         evil-replace-state-cursor '(box "#fb2874")   ; Modo Substituição (bloco rosa)
         evil-operator-state-cursor '(box "#fb2874")) ; Modo Operador (bloco rosa)
 
-  ;; Habilita a mudança de cor e formato do cursor em frames de terminal.
-  ;; No daemon não há frame ao iniciar (`display-graphic-p' seria sempre nil),
-  ;; então a checagem roda a cada frame criado por `emacsclient -t'.
-  (defun my/activate-terminal-cursor (&optional frame)
-    (with-selected-frame (or frame (selected-frame))
-      (unless (display-graphic-p)
-        (require 'evil-terminal-cursor-changer)
-        (evil-terminal-cursor-changer-activate))))
-  (add-hook 'after-make-frame-functions #'my/activate-terminal-cursor)
-  (unless (daemonp)
-    (my/activate-terminal-cursor)))
+  ;; Habilita a mudança de cor e formato do cursor quando rodar no terminal
+  (unless (display-graphic-p)
+    (require 'evil-terminal-cursor-changer)
+    (evil-terminal-cursor-changer-activate)))
 
 ;;; 4. Navegação & Arquivos Ignorados
 ;; Oculta .DS_Store e node_modules no Dired
@@ -102,8 +75,10 @@
       (append completion-ignored-extensions '(".DS_Store" "node_modules/" ".node_modules/")))
 
 ;;; 5. Linguagens & Tree-sitter (Astro, TS, TSX)
-;; Gramáticas: instaladas pelo install.sh em ~/.local/share/tree-sitter
-;; (`./install.sh grammars' repete só essa etapa; ou M-x treesit-install-language-grammar).
+;; Gramáticas: o Emacs 31 oferece instalar a gramática que faltar ao abrir um arquivo
+;; (instaladas em <user-emacs-directory>/tree-sitter). Manual: M-x treesit-install-language-grammar.
+(setq treesit-auto-install-grammar 'ask)
+
 (after! treesit
   (setq treesit-language-source-alist
         '((astro      "https://github.com/virchau13/tree-sitter-astro")
@@ -153,41 +128,11 @@
         lsp-ui-sideline-enable nil
         lsp-lens-enable nil
         lsp-idle-delay 0.2
-        lsp-keep-workspace-alive nil ; Encerra os servidores ao fechar o último buffer do projeto (daemon)
         lsp-auto-guess-root t        ; Usa a raiz do projeto (projectile) em vez de perguntar a cada projeto novo
         lsp-biome-add-on-mode t) ; Roda Biome LSP em paralelo com astro-ls, ts-ls e tailwind
 
   ;; Associa o modo Tree-sitter do Astro ao language id do astro-ls
   (add-to-list 'lsp-language-id-configuration '(astro-ts-mode . "astro")))
-
-;; Resolve o caminho do TypeScript SDK (local do projeto ou global) para o astro-ls
-(defvar my/npm-global-tsdk 'unset
-  "Cache do caminho global do TypeScript SDK (nil se não encontrado).")
-
-(defun my/npm-global-tsdk ()
-  (when (eq my/npm-global-tsdk 'unset)
-    (setq my/npm-global-tsdk
-          (let* ((root (string-trim (shell-command-to-string "npm root -g")))
-                 (dir (expand-file-name "typescript/lib" root)))
-            (and (file-directory-p dir) dir))))
-  my/npm-global-tsdk)
-
-(defun my/astro-initialization-options ()
-  "Opções de inicialização do astro-ls com o TypeScript SDK local ou global.
-Substitui `lsp-astro--get-initialization-options', que só procura em
-<raiz-do-workspace>/node_modules e não tem fallback global."
-  (let* ((local-root (locate-dominating-file default-directory
-                                             "node_modules/typescript/lib"))
-         (tsdk (if local-root
-                   (expand-file-name "node_modules/typescript/lib" local-root)
-                 (my/npm-global-tsdk))))
-    (if tsdk
-        `(:typescript (:tsdk ,tsdk))
-      (lsp-warn "Não foi possível localizar o TypeScript SDK para o astro-ls"))))
-
-(after! lsp-astro
-  (advice-add 'lsp-astro--get-initialization-options
-              :override #'my/astro-initialization-options))
 
 ;; Tailwind CSS v4
 (use-package! lsp-tailwindcss
