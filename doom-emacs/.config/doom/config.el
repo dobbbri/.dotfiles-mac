@@ -137,7 +137,12 @@
   (add-to-list 'lsp-language-id-configuration '(astro-ts-mode . "astro"))
 
   ;; Sem ESLint: não inicia o servidor eslint (o Biome cuida de lint e formatação)
-  (add-to-list 'lsp-disabled-clients 'eslint))
+  (add-to-list 'lsp-disabled-clients 'eslint)
+
+  ;; astro-ls instalado pelo próprio lsp-mode: o cliente procura "astro-ls" no PATH,
+  ;; então coloca a pasta bin dele no exec-path (evita `npm install -g').
+  (add-to-list 'exec-path
+               (expand-file-name "npm/@astrojs/language-server/bin" lsp-server-install-dir)))
 
 ;; Tailwind CSS v4
 (use-package! lsp-tailwindcss
