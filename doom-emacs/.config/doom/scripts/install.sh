@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Instala o ambiente Doom Emacs (MacPorts) com dotfiles via link simbólico.
+# Instala o ambiente Doom Emacs (Emacs.app do emacsformacosx.com) com dotfiles via link simbólico.
 set -euo pipefail
 
 DOOM_REPO="https://github.com/doomemacs/doomemacs"
 EMACS_DIR="$HOME/.config/emacs"
 DOOM_DIR="$HOME/.config/doom"
 DOTFILES_DOOM_DIR="$HOME/.dotfiles-mac/doom-emacs/.config/doom"   # sem barra no final
-EMACS_APP="/Applications/MacPorts/Emacs.app"
+EMACS_APP="/Applications/Emacs.app"
+EMACS_MACOS="$EMACS_APP/Contents/MacOS"
+BIN_DIR="/usr/local/bin"
 
 echo "🚀 Iniciando instalação do ambiente Doom Emacs..."
 
@@ -15,17 +17,56 @@ if [ ! -d "$DOTFILES_DOOM_DIR" ]; then
     exit 1
 fi
 
-# Wrapper para o Emacs.app do MacPorts (o Doom precisa de `emacs' no PATH)
-if [ -d "$EMACS_APP" ] && [ ! -e /opt/local/bin/emacs ]; then
-    echo "📦 Criando wrapper do Emacs (MacPorts) em /opt/local/bin/emacs..."
-    sudo mkdir -p /opt/local/bin
-    sudo tee /opt/local/bin/emacs > /dev/null <<EOF
-#!/bin/sh
-# Wrapper gerado pelo install.sh (Emacs.app do MacPorts)
-exec "$EMACS_APP/Contents/MacOS/Emacs" "\$@"
-EOF
-    sudo chmod +x /opt/local/bin/emacs
+if [ ! -d "$EMACS_APP" ]; then
+    echo "❌ $EMACS_APP não encontrado."
+    echo "   Instale o dmg de https://emacsformacosx.com e arraste o Emacs.app para /Applications."
+    exit 1
 fi
+
+# Cria/atualiza um link em /usr/local/bin. Não sobrescreve arquivos regulares que não sejam seus links.
+link_emacs_bin() {
+    local target="$1" link="$2"
+    if [ ! -e "$target" ]; then
+        echo "⚠️  $target não existe, pulando $link."
+        return 0
+    fi
+    if [ -e "$link" ] && [ ! -L "$link" ]; then
+        echo "⚠️  $link já existe e não é um link; mantido como está."
+        return 0
+    fi
+    sudo ln -sfn "$target" "$link"
+    echo "🔗 $link -> $target"
+}
+
+echo "📦 Criando links do Emacs em $BIN_DIR..."
+sudo mkdir -p "$BIN_DIR"
+
+# GUI: abre janela do macOS
+link_emacs_bin "$EMACS_MACOS/Emacs" "$BIN_DIR/emacs"
+
+# emacsclient
+link_emacs_bin "$EMACS_MACOS/bin/emacsclient" "$BIN_DIR/emacsclient"
+
+# Terminal: pequeno wrapper que força -nw. Um link para o script emacs-nw do app
+# pode falhar (o script pode não resolver o próprio caminho), então usamos um wrapper próprio.
+NW="$BIN_DIR/emacs-nw"
+if [ ! -e "$NW" ] || grep -q "Emacs.app" "$NW" 2>/dev/null; then
+    sudo tee "$NW" > /dev/null <<EOF
+#!/bin/sh
+# Wrapper gerado pelo install.sh (Emacs.app do emacsformacosx.com)
+exec "$EMACS_MACOS/Emacs" -nw "\$@"
+EOF
+    sudo chmod +x "$NW"
+    echo "📝 Wrapper criado: $NW"
+else
+    echo "⚠️  $NW já existe e não foi gerado por este script; mantido como está."
+fi
+
+# $BIN_DIR precisa estar no PATH desta execução (o Doom precisa de `emacs')
+case ":$PATH:" in
+    *":$BIN_DIR:"*) ;;
+    *) export PATH="$BIN_DIR:$PATH" ;;
+esac
 
 # node/npm: usados pelo lsp-mode ao instalar servidores; cc/c++: compilam gramáticas;
 # cmake: compila o vterm
@@ -34,6 +75,13 @@ for cmd in git emacs rg fd node npm cc c++ cmake; do
         echo "⚠️  Aviso: '$cmd' não encontrado no PATH."
     fi
 done
+
+# Garante que `emacs' resolve para o do dmg e não para um Emacs antigo (ex.: MacPorts)
+resolved_emacs="$(command -v emacs || true)"
+if [ "$resolved_emacs" != "$BIN_DIR/emacs" ]; then
+    echo "⚠️  'emacs' resolve para $resolved_emacs (esperado: $BIN_DIR/emacs)."
+    echo "   Coloque $BIN_DIR antes de /opt/local/bin no PATH (veja: which -a emacs)."
+fi
 
 # Pacotes globais do npm:
 # - astro-ls: a instalação feita pelo lsp-mode falha (passo i-peers do npx)
@@ -84,5 +132,6 @@ echo "🔄 Sincronizando pacotes e variáveis de ambiente (doom sync --env)..."
 doom sync --env
 
 echo "✅ Instalação concluída!"
+echo "   Comandos: emacs (janela gráfica), emacs-nw (no terminal), emacsclient."
 echo "   Gramáticas Tree-sitter: o Emacs oferece instalar ao abrir o arquivo."
 echo "   Servidores LSP: astro-ls já instalado (e prettier para Markdown); os demais (tailwindcss, ts-ls) o lsp-mode oferece ao abrir o arquivo (ou M-x lsp-install-server)."

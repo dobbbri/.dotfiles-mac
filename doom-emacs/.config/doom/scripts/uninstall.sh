@@ -3,6 +3,7 @@ set -euo pipefail
 
 EMACS_DIR="$HOME/.config/emacs"
 DOOM_DIR="$HOME/.config/doom"
+BIN_DIR="/usr/local/bin"
 
 echo "🧹 Iniciando remoção do Doom Emacs..."
 
@@ -28,11 +29,31 @@ elif [ -d "$DOOM_DIR" ]; then
     echo "💾 Pasta $DOOM_DIR movida para $BACKUP_DIR por segurança."
 fi
 
-# 3. Remover wrapper do MacPorts (opcional)
-# Só remove se for um wrapper do Emacs.app (nunca o binário real do MacPorts).
+# 3. Remover links/wrappers do Emacs.app em /usr/local/bin (opcional)
+# Só remove o que aponta para o Emacs.app (o app em /Applications não é tocado).
+found_links=()
+for name in emacs emacs-nw emacsclient; do
+    f="$BIN_DIR/$name"
+    if [ -L "$f" ] && readlink "$f" | grep -q "Emacs.app"; then
+        found_links+=("$f")
+    elif [ -f "$f" ] && [ ! -L "$f" ] && grep -q "Emacs.app" "$f" 2>/dev/null; then
+        found_links+=("$f")
+    fi
+done
+if [ "${#found_links[@]}" -gt 0 ]; then
+    echo "Links/wrappers do Emacs.app encontrados:"
+    printf '   %s\n' "${found_links[@]}"
+    read -p "Deseja removê-los? [s/N] " rm_links
+    if [[ "$rm_links" =~ ^[sS]$ ]]; then
+        sudo rm -f "${found_links[@]}"
+        echo "🗑️  Links/wrappers removidos."
+    fi
+fi
+
+# 3b. Wrapper antigo do MacPorts (versões anteriores do install.sh), opcional
 wrapper="/opt/local/bin/emacs"
 if [ -f "$wrapper" ] && grep -q "Emacs.app" "$wrapper" 2>/dev/null; then
-    read -p "Deseja remover também o wrapper $wrapper? [s/N] " rm_wrap
+    read -p "Deseja remover também o wrapper antigo $wrapper? [s/N] " rm_wrap
     if [[ "$rm_wrap" =~ ^[sS]$ ]]; then
         sudo rm -f "$wrapper"
         echo "🗑️  Wrapper $wrapper removido."

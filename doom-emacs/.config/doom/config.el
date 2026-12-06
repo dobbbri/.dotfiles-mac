@@ -9,8 +9,7 @@
 
 ;; Salva automaticamente os arquivos modificados antes de sair
 (defun my/save-all-buffers-on-exit ()
-  (save-some-buffers t)
-  t)
+  (save-some-buffers t)  t)
 
 (add-hook 'kill-emacs-query-functions #'my/save-all-buffers-on-exit)
 
@@ -64,6 +63,7 @@
 (after! dired-x
   (setq dired-omit-files
         (concat dired-omit-files "\\|^\\.DS_Store$\\|^\\.?node_modules$")))
+
 (add-hook 'dired-mode-hook #'dired-omit-mode)
 
 ;; Ignora .DS_Store e node_modules nas buscas de projeto
@@ -131,7 +131,7 @@
         lsp-ui-sideline-enable nil
         lsp-lens-enable nil
         lsp-idle-delay 0.2
-        lsp-auto-guess-root t        ; Usa a raiz do projeto (projectile) em vez de perguntar a cada projeto novo
+        lsp-auto-guess-root t    ; Usa a raiz do projeto (projectile) em vez de perguntar a cada projeto novo
         lsp-biome-add-on-mode t) ; Roda Biome LSP em paralelo com astro-ls, ts-ls e tailwind
 
   ;; Associa o modo Tree-sitter do Astro ao language id do astro-ls

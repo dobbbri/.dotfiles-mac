@@ -4,6 +4,7 @@ typeset -U path PATH
 path=(
 	/opt/local/bin
 	/opt/local/sbin
+    /usr/local/bin
 	$HOME/nvim-macos-x86_64/bin
 	$HOME/.local/bin
 	$HOME/.config/emacs/bin
