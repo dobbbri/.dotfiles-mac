@@ -24,9 +24,10 @@
 ;; Banner ASCII do Dashboard ("( :doom emacs )" em branco e vermelho)
 (defun my/dashboard-ascii-banner ()
   (concat
-   (propertize "( " 'face '(:foreground "#ffffff"))
-   (propertize ":doom" 'face '(:foreground "#ff5555" :weight bold))
-   (propertize " emacs )" 'face '(:foreground "#ffffff"))))
+   (propertize "( " 'face '(:foreground "#545963" :height 1.5))
+   (propertize ":doom" 'face '(:foreground "#FF6C6B" :weight bold :height 1.5))
+   (propertize " emacs" 'face '(:foreground "#BBC2CF" :height 1.5))
+   (propertize " )" 'face '(:foreground "#545963" :height 1.5))))
 
 (setq fancy-splash-image nil
       +dashboard-ascii-banner-fn #'my/dashboard-ascii-banner)
