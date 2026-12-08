@@ -27,7 +27,7 @@
   ;; Interface limpa e minimalista
   (setq lsp-headerline-breadcrumb-enable nil
         lsp-ui-doc-enable nil
-        lsp-ui-sideline-enable nil
+        lsp-ui-sideline-enable t
         lsp-lens-enable nil
         lsp-idle-delay 0.2)
 

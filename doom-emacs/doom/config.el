@@ -80,6 +80,13 @@
 ;; (instaladas em <user-emacs-directory>/tree-sitter). Manual: M-x treesit-install-language-grammar.
 (setq treesit-auto-install-grammar 'ask)
 
+;; O Doom instala as gramáticas em `doom-data-dir' (.local/etc/tree-sitter/), mas o
+;; Emacs procura em `user-emacs-directory' (.local/cache/tree-sitter/). Declara a
+;; pasta de dados no caminho de busca para o Emacs achar o que já foi instalado.
+(defconst my/treesit-grammar-dir (expand-file-name "tree-sitter" doom-data-dir))
+(require 'treesit nil t)
+(add-to-list 'treesit-extra-load-path my/treesit-grammar-dir)
+
 (after! treesit
   (setq treesit-language-source-alist
         '((astro      "https://github.com/virchau13/tree-sitter-astro")
@@ -93,6 +100,15 @@
           (markdown-inline "https://github.com/tree-sitter-grammars/tree-sitter-markdown" "split_parser" "tree-sitter-markdown-inline/src")
           (tsx        "https://github.com/tree-sitter/tree-sitter-typescript" "master" "tsx/src")
           (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src"))))
+
+;; Instala de uma vez todas as gramáticas declaradas acima que ainda faltam
+;; (astro, css, tsx etc.). Uso: M-x my/treesit-install-missing-grammars
+(defun my/treesit-install-missing-grammars ()
+  "Instala as gramáticas Tree-sitter de `treesit-language-source-alist' que faltam."
+  (interactive)
+  (dolist (lang (mapcar #'car treesit-language-source-alist))
+    (unless (treesit-language-available-p lang)
+      (treesit-install-language-grammar lang my/treesit-grammar-dir))))
 
 ;; Markdown com Tree-sitter: `markdown-ts-mode' é nativo no Emacs 31 e já
 ;; associa .md/.markdown/.mdx sozinho (com fallback se faltar gramática).
@@ -128,7 +144,7 @@
   ;; Interface limpa e minimalista
   (setq lsp-headerline-breadcrumb-enable nil
         lsp-ui-doc-enable nil
-        lsp-ui-sideline-enable nil
+        lsp-ui-sideline-enable t
         lsp-lens-enable nil
         lsp-idle-delay 0.2
         lsp-auto-guess-root t    ; Usa a raiz do projeto (projectile) em vez de perguntar a cada projeto novo
@@ -150,6 +166,31 @@
   (add-to-list 'lsp-tailwindcss-major-modes 'tsx-ts-mode)
   (add-to-list 'lsp-tailwindcss-major-modes 'typescript-ts-mode)
   (add-to-list 'lsp-tailwindcss-major-modes 'web-mode))
+
+;; Instalação dos servidores LSP e ferramentas (via npm global).
+;; Cada item: (COMANDO . PACOTE-NPM). Só instala o que ainda não está no `exec-path'.
+;; Uso: M-x my/lsp-install-missing-servers
+(defconst my/lsp-npm-servers
+  '(("astro-ls"                      . "@astrojs/language-server")
+    ("tsc"                           . "typescript")
+    ("typescript-language-server"    . "typescript-language-server")
+    ("tailwindcss-language-server"   . "@tailwindcss/language-server")
+    ("biome"                         . "@biomejs/biome")
+    ("vscode-css-language-server"    . "vscode-langservers-extracted")
+    ("prettier"                      . "prettier")))
+
+(defun my/lsp-install-missing-servers ()
+  "Instala via npm os servidores LSP de `my/lsp-npm-servers' que faltam."
+  (interactive)
+  (unless (executable-find "npm")
+    (user-error "npm não encontrado no `exec-path'; instale o Node.js primeiro"))
+  (let ((faltam (cl-loop for (cmd . pkg) in my/lsp-npm-servers
+                         unless (executable-find cmd) collect pkg)))
+    (if (null faltam)
+        (message "Todos os servidores LSP já estão instalados.")
+      (async-shell-command
+       (format "npm install -g %s" (string-join faltam " "))
+       "*lsp-install*"))))
 
 ;;; 7. Formatação (Apheleia + BiomeJS)
 ;; Usa o Apheleia (e não o formatador do LSP) como formatador oficial no save.

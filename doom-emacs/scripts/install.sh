@@ -5,7 +5,7 @@ set -euo pipefail
 DOOM_REPO="https://github.com/doomemacs/doomemacs"
 EMACS_DIR="$HOME/.config/emacs"
 DOOM_DIR="$HOME/.config/doom"
-DOTFILES_DOOM_DIR="$HOME/.dotfiles-mac/doom-emacs/.config/doom"   # sem barra no final
+DOTFILES_DOOM_DIR="$HOME/.dotfiles-mac/doom-emacs/doom" # sem barra no final
 EMACS_APP="/Applications/Emacs.app"
 EMACS_MACOS="$EMACS_APP/Contents/MacOS"
 BIN_DIR="/usr/local/bin"
@@ -13,29 +13,29 @@ BIN_DIR="/usr/local/bin"
 echo "🚀 Iniciando instalação do ambiente Doom Emacs..."
 
 if [ ! -d "$DOTFILES_DOOM_DIR" ]; then
-    echo "❌ Dotfiles do Doom não encontrados em $DOTFILES_DOOM_DIR"
-    exit 1
+  echo "❌ Dotfiles do Doom não encontrados em $DOTFILES_DOOM_DIR"
+  exit 1
 fi
 
 if [ ! -d "$EMACS_APP" ]; then
-    echo "❌ $EMACS_APP não encontrado."
-    echo "   Instale o dmg de https://emacsformacosx.com e arraste o Emacs.app para /Applications."
-    exit 1
+  echo "❌ $EMACS_APP não encontrado."
+  echo "   Instale o dmg de https://emacsformacosx.com e arraste o Emacs.app para /Applications."
+  exit 1
 fi
 
 # Cria/atualiza um link em /usr/local/bin. Não sobrescreve arquivos regulares que não sejam seus links.
 link_emacs_bin() {
-    local target="$1" link="$2"
-    if [ ! -e "$target" ]; then
-        echo "⚠️  $target não existe, pulando $link."
-        return 0
-    fi
-    if [ -e "$link" ] && [ ! -L "$link" ]; then
-        echo "⚠️  $link já existe e não é um link; mantido como está."
-        return 0
-    fi
-    sudo ln -sfn "$target" "$link"
-    echo "🔗 $link -> $target"
+  local target="$1" link="$2"
+  if [ ! -e "$target" ]; then
+    echo "⚠️  $target não existe, pulando $link."
+    return 0
+  fi
+  if [ -e "$link" ] && [ ! -L "$link" ]; then
+    echo "⚠️  $link já existe e não é um link; mantido como está."
+    return 0
+  fi
+  sudo ln -sfn "$target" "$link"
+  echo "🔗 $link -> $target"
 }
 
 echo "📦 Criando links do Emacs em $BIN_DIR..."
@@ -51,58 +51,58 @@ link_emacs_bin "$EMACS_MACOS/bin/emacsclient" "$BIN_DIR/emacsclient"
 # pode falhar (o script pode não resolver o próprio caminho), então usamos um wrapper próprio.
 NW="$BIN_DIR/emacs-nw"
 if [ ! -e "$NW" ] || grep -q "Emacs.app" "$NW" 2>/dev/null; then
-    sudo tee "$NW" > /dev/null <<EOF
+  sudo tee "$NW" >/dev/null <<EOF
 #!/bin/sh
 # Wrapper gerado pelo install.sh (Emacs.app do emacsformacosx.com)
 exec "$EMACS_MACOS/Emacs" -nw "\$@"
 EOF
-    sudo chmod +x "$NW"
-    echo "📝 Wrapper criado: $NW"
+  sudo chmod +x "$NW"
+  echo "📝 Wrapper criado: $NW"
 else
-    echo "⚠️  $NW já existe e não foi gerado por este script; mantido como está."
+  echo "⚠️  $NW já existe e não foi gerado por este script; mantido como está."
 fi
 
 # $BIN_DIR precisa estar no PATH desta execução (o Doom precisa de `emacs')
 case ":$PATH:" in
-    *":$BIN_DIR:"*) ;;
-    *) export PATH="$BIN_DIR:$PATH" ;;
+*":$BIN_DIR:"*) ;;
+*) export PATH="$BIN_DIR:$PATH" ;;
 esac
 
 # node/npm: usados pelo lsp-mode ao instalar servidores; cc/c++: compilam gramáticas;
 # cmake: compila o vterm
 for cmd in git emacs rg fd node npm cc c++ cmake; do
-    if ! command -v "$cmd" >/dev/null 2>&1; then
-        echo "⚠️  Aviso: '$cmd' não encontrado no PATH."
-    fi
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "⚠️  Aviso: '$cmd' não encontrado no PATH."
+  fi
 done
 
 # Garante que `emacs' resolve para o do dmg e não para um Emacs antigo (ex.: MacPorts)
 resolved_emacs="$(command -v emacs || true)"
 if [ "$resolved_emacs" != "$BIN_DIR/emacs" ]; then
-    echo "⚠️  'emacs' resolve para $resolved_emacs (esperado: $BIN_DIR/emacs)."
-    echo "   Coloque $BIN_DIR antes de /opt/local/bin no PATH (veja: which -a emacs)."
+  echo "⚠️  'emacs' resolve para $resolved_emacs (esperado: $BIN_DIR/emacs)."
+  echo "   Coloque $BIN_DIR antes de /opt/local/bin no PATH (veja: which -a emacs)."
 fi
 
 # Pacotes globais do npm:
 # - astro-ls: a instalação feita pelo lsp-mode falha (passo i-peers do npx)
 # - prettier: formata Markdown no Apheleia (fora de projetos que o tenham)
 if command -v npm >/dev/null 2>&1; then
-    echo "📦 Instalando astro-ls e prettier (npm global)..."
-    npm install -g @astrojs/language-server prettier \
-        || echo "⚠️  Falha ao instalar pacotes npm globais (verifique as permissões do npm)."
+  echo "📦 Instalando astro-ls e prettier (npm global)..."
+  npm install -g @astrojs/language-server prettier ||
+    echo "⚠️  Falha ao instalar pacotes npm globais (verifique as permissões do npm)."
 fi
 
 if [ ! -d "$EMACS_DIR" ]; then
-    echo "📥 Clonando Doom Emacs em $EMACS_DIR..."
-    git clone --depth 1 "$DOOM_REPO" "$EMACS_DIR"
+  echo "📥 Clonando Doom Emacs em $EMACS_DIR..."
+  git clone --depth 1 "$DOOM_REPO" "$EMACS_DIR"
 else
-    echo "✅ Doom Emacs já está presente em $EMACS_DIR."
+  echo "✅ Doom Emacs já está presente em $EMACS_DIR."
 fi
 
 if [ -d "$DOOM_DIR" ] && [ ! -L "$DOOM_DIR" ]; then
-    BACKUP_DIR="${DOOM_DIR}.backup.$(date +%Y%m%d%H%M%S)"
-    echo "💾 Fazendo backup de $DOOM_DIR para $BACKUP_DIR..."
-    mv "$DOOM_DIR" "$BACKUP_DIR"
+  BACKUP_DIR="${DOOM_DIR}.backup.$(date +%Y%m%d%H%M%S)"
+  echo "💾 Fazendo backup de $DOOM_DIR para $BACKUP_DIR..."
+  mv "$DOOM_DIR" "$BACKUP_DIR"
 fi
 
 mkdir -p "$(dirname "$DOOM_DIR")"
@@ -111,25 +111,25 @@ echo "🔗 Link simbólico: $DOOM_DIR -> $DOTFILES_DOOM_DIR"
 
 touch "$HOME/.zshrc"
 if ! grep -qF '.config/emacs/bin' "$HOME/.zshrc"; then
-    echo 'export PATH="$HOME/.config/emacs/bin:$PATH"' >> "$HOME/.zshrc"
-    echo "🔧 PATH atualizado no ~/.zshrc"
+  echo 'export PATH="$HOME/.config/emacs/bin:$PATH"' >>"$HOME/.zshrc"
+  echo "🔧 PATH atualizado no ~/.zshrc"
 fi
 
 # Só acrescenta se ainda não estiver no PATH: um PATH diferente do seu shell
 # faria o `doom doctor' avisar que o arquivo de variáveis está desatualizado.
 case ":$PATH:" in
-    *":$EMACS_DIR/bin:"*) ;;
-    *) export PATH="$EMACS_DIR/bin:$PATH" ;;
+*":$EMACS_DIR/bin:"*) ;;
+*) export PATH="$EMACS_DIR/bin:$PATH" ;;
 esac
 
 if [ ! -d "$EMACS_DIR/.local" ]; then
-    echo "⚙️  Executando doom install..."
-    doom install --no-config
+  echo "⚙️  Executando doom install..."
+  $EMACS_DIR/bin/doom install --no-config
 fi
 
 # --env também regenera o arquivo de variáveis de ambiente (PATH do shell) do Doom
 echo "🔄 Sincronizando pacotes e variáveis de ambiente (doom sync --env)..."
-doom sync --env
+$EMACS_DIR/bin/doom sync --env
 
 echo "✅ Instalação concluída!"
 echo "   Comandos: emacs (janela gráfica), emacs-nw (no terminal), emacsclient."
