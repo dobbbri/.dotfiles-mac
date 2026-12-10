@@ -44,8 +44,11 @@ sudo mkdir -p "$BIN_DIR"
 # GUI: abre janela do macOS
 link_emacs_bin "$EMACS_MACOS/Emacs" "$BIN_DIR/emacs"
 
-# emacsclient
-link_emacs_bin "$EMACS_MACOS/bin/emacsclient" "$BIN_DIR/emacsclient"
+# Sem daemon/emacsclient: remove link antigo do emacsclient criado por versões anteriores
+if [ -L "$BIN_DIR/emacsclient" ] && readlink "$BIN_DIR/emacsclient" | grep -q "Emacs.app"; then
+  sudo rm -f "$BIN_DIR/emacsclient"
+  echo "🗑️  Link antigo $BIN_DIR/emacsclient removido."
+fi
 
 # Terminal: pequeno wrapper que força -nw. Um link para o script emacs-nw do app
 # pode falhar (o script pode não resolver o próprio caminho), então usamos um wrapper próprio.
@@ -88,7 +91,7 @@ fi
 # - prettier: formata Markdown no Apheleia (fora de projetos que o tenham)
 if command -v npm >/dev/null 2>&1; then
   echo "📦 Instalando astro-ls e prettier (npm global)..."
-  npm install -g @astrojs/language-server prettier ||
+  npm install -g typescript@6 @astrojs/language-server typescript-language-server @tailwindcss/language-server vscode-langservers-extracted @mdx-js/language-server prettier @biomejs/biome ||
     echo "⚠️  Falha ao instalar pacotes npm globais (verifique as permissões do npm)."
 fi
 
@@ -132,6 +135,6 @@ echo "🔄 Sincronizando pacotes e variáveis de ambiente (doom sync --env)..."
 $EMACS_DIR/bin/doom sync --env
 
 echo "✅ Instalação concluída!"
-echo "   Comandos: emacs (janela gráfica), emacs-nw (no terminal), emacsclient."
+echo "   Comandos: emacs (janela gráfica), emacs-nw (no terminal)."
 echo "   Gramáticas Tree-sitter: o Emacs oferece instalar ao abrir o arquivo."
 echo "   Servidores LSP: astro-ls já instalado (e prettier para Markdown); os demais (tailwindcss, ts-ls) o lsp-mode oferece ao abrir o arquivo (ou M-x lsp-install-server)."

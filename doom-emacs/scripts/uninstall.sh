@@ -56,6 +56,15 @@ if [ -f "$wrapper" ] && grep -q "Emacs.app" "$wrapper" 2>/dev/null; then
   fi
 fi
 
+# 3c. Resquícios de daemon/emacsclient (launchd e socket), se existirem
+for plist in "$HOME"/Library/LaunchAgents/*emacs*.plist; do
+  [ -e "$plist" ] || continue
+  launchctl unload "$plist" 2>/dev/null || true
+  rm -f "$plist"
+  echo "🗑️  Agente launchd removido: $plist"
+done
+rm -rf "${TMPDIR:-/tmp}/emacs$(id -u)"
+
 # 4. Dados do Doom fora de ~/.config/emacs (perfis, sessões, estado)
 for d in "$HOME/.local/share/doom" "$HOME/.local/state/doom"; do
   if [ -d "$d" ]; then
@@ -68,7 +77,7 @@ for d in "$HOME/.local/share/doom" "$HOME/.local/state/doom"; do
 done
 
 # 5. Limpar entrada do PATH no ~/.zshrc
-# Se o .zshrc for um link (dotfiles/Stow), não altera: o sed -i do macOS recusa links
+# Se o .zshrc for um link (dotfiles), não altera: o sed -i do macOS recusa links
 # e editar o arquivo de origem mexeria no repositório de dotfiles.
 if [ -L "$HOME/.zshrc" ]; then
   echo "ℹ️  ~/.zshrc é um link para os dotfiles; mantido como está."
@@ -78,6 +87,15 @@ elif [ -f "$HOME/.zshrc" ]; then
   cp "$HOME/.zshrc" "$HOME/.zshrc.bak"
   grep -vxF 'export PATH="$HOME/.config/emacs/bin:$PATH"' "$HOME/.zshrc.bak" >"$HOME/.zshrc" || true
   echo "🔧 Linha do PATH do Doom removida do ~/.zshrc, se existia (backup: ~/.zshrc.bak)"
+fi
+
+# Pacotes globais do npm:
+# - astro-ls: a instalação feita pelo lsp-mode falha (passo i-peers do npx)
+# - prettier: formata Markdown no Apheleia (fora de projetos que o tenham)
+if command -v npm >/dev/null 2>&1; then
+  echo "📦 Removendo astro-ls e prettier (npm global)..."
+  npm uninstall -g @astrojs/language-server prettier ||
+    echo "⚠️  Falha ao remover pacotes npm globais (verifique as permissões do npm)."
 fi
 
 echo "✅ Desinstalação concluída."
