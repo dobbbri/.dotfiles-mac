@@ -39,6 +39,9 @@
 
        :lang
        emacs-lisp        ; para editar esta configuração
+       (sh +tree-sitter)              ; shell (shfmt)
+       (lua +tree-sitter)             ; Lua (stylua)
+       (yaml +tree-sitter)            ; YAML (prettier)
        (javascript +lsp +tree-sitter) ; Cobre TypeScript, TSX e JS via typescript-ts-mode
        (json +lsp +tree-sitter)       ; Usa json-ts-mode
        (web +lsp +tree-sitter)       ; Suporte a HTML/CSS/Tailwind

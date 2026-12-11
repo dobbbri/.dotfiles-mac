@@ -1,20 +1,34 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
+;;; Identidade
+(setq user-full-name "Sergio Dobri"
+      user-mail-address "sergiodobri@gmail.com")
+
+;;; Aparência, Tema & Dashboard
+(setq doom-theme 'doom-one
+      doom-font (font-spec :family "Nerdwand Mono" :size 16))
+
+;; Banner ASCII do Dashboard ("( :doom emacs )" em branco e vermelho)
+(defun my/dashboard-ascii-banner ()
+  (concat
+   (propertize "( " 'face '(:foreground "#545963" :height 1.5))
+   (propertize ":doom" 'face '(:foreground "#FF6C6B" :weight bold :height 1.5))
+   (propertize " emacs" 'face '(:foreground "#BBC2CF" :height 1.5))
+   (propertize " )" 'face '(:foreground "#545963" :height 1.5))))
+
+(setq fancy-splash-image nil
+      +dashboard-ascii-banner-fn #'my/dashboard-ascii-banner)
+
+;; Ícone oficial do Astro (Devicon)
+(after! nerd-icons
+  (add-to-list 'nerd-icons-extension-icon-alist
+               '("astro" nerd-icons-devicon "nf-dev-astro" :face nerd-icons-orange)))
+
 ;;; Tree-sitter (nativo, Emacs 31)
 (after! treesit
-  ;; Pergunta antes de instalar uma gramática ausente
-  (setq treesit-auto-install-grammar 'ask)
-  ;; Repositórios usados para compilar as gramáticas
-  (dolist (grammar
-           '((astro      "https://github.com/virchau13/tree-sitter-astro")
-             (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src")
-             (tsx        "https://github.com/tree-sitter/tree-sitter-typescript" "master" "tsx/src")
-             (javascript "https://github.com/tree-sitter/tree-sitter-javascript" "master" "src")
-             (css        "https://github.com/tree-sitter/tree-sitter-css")
-             (html       "https://github.com/tree-sitter/tree-sitter-html")
-             (json       "https://github.com/tree-sitter/tree-sitter-json")))
-    (setf (alist-get (car grammar) treesit-language-source-alist)
-          (cdr grammar))))
+  ;; O Doom não tem módulo para Astro, então a receita fica aqui
+  (add-to-list 'treesit-language-source-alist
+               '(astro "https://github.com/virchau13/tree-sitter-astro")))
 
 ;;; Astro
 (use-package! astro-ts-mode
@@ -44,11 +58,12 @@
 
 ;;; Formatação (Prettier via Apheleia)
 (after! apheleia
-  (setf (alist-get 'prettier-astro apheleia-formatters)
-        '("apheleia-npx" "prettier" "--stdin-filepath" filepath "--parser=astro"))
-  (setf (alist-get 'astro-ts-mode apheleia-mode-alist) 'prettier-astro)
-  (dolist (mode '(js-ts-mode typescript-ts-mode tsx-ts-mode json-ts-mode css-mode))
-    (setf (alist-get mode apheleia-mode-alist) 'prettier)))
+  ;; Deixa o .prettierrc do projeto decidir a indentação
+  (setq apheleia-formatters-respect-indent-level nil)
+  ;; O Apheleia já cobre JS, TS, TSX, JSON e CSS; só falta o Astro
+  (setf (alist-get 'astro-ts-mode apheleia-mode-alist) 'prettier)
+  ;; Lua (stylua), TOML (taplo) e YAML (prettier) já vêm mapeados no Apheleia
+  (setf (alist-get 'sh-mode apheleia-mode-alist) 'shfmt))
 
 ;;; Change cursor shape and color in terminal
 (unless (display-graphic-p)

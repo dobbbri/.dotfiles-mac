@@ -4,6 +4,8 @@ set -euo pipefail
 EMACS_DIR="$HOME/.config/emacs"
 DOOM_DIR="$HOME/.config/doom"
 BIN_DIR="/usr/local/bin"
+PORT="/opt/local/bin/port"
+STATE_FILE="$HOME/.local/state/dotfiles-doom-formatadores"
 
 echo "🧹 Iniciando remoção do Doom Emacs..."
 
@@ -96,6 +98,22 @@ if command -v npm >/dev/null 2>&1; then
   echo "📦 Removendo astro-ls e prettier (npm global)..."
   npm uninstall -g @astrojs/language-server prettier ||
     echo "⚠️  Falha ao remover pacotes npm globais (verifique as permissões do npm)."
+fi
+
+# 6. Formatadores instalados pelo install.sh (os que já existiam são mantidos)
+if [ -f "$STATE_FILE" ]; then
+  echo "Itens instalados pelo install.sh:"
+  sed 's/^/   /' "$STATE_FILE"
+  read -p "Deseja removê-los? [s/N] " rm_fmt
+  if [[ "$rm_fmt" =~ ^[sS]$ ]]; then
+    for p in taplo stylua shfmt; do
+      if grep -qxF "port:$p" "$STATE_FILE" && [ -x "$PORT" ]; then
+        sudo "$PORT" uninstall "$p" || echo "⚠️  Não foi possível remover o port $p."
+      fi
+    done
+
+    rm -f "$STATE_FILE"
+  fi
 fi
 
 echo "✅ Desinstalação concluída."

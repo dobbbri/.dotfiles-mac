@@ -9,6 +9,9 @@ DOTFILES_DOOM_DIR="$HOME/.dotfiles-mac/doom-emacs/doom" # sem barra no final
 EMACS_APP="/Applications/Emacs.app"
 EMACS_MACOS="$EMACS_APP/Contents/MacOS"
 BIN_DIR="/usr/local/bin"
+PORT="/opt/local/bin/port"
+# Registra o que este script instalou, para o uninstall.sh remover só isso
+STATE_FILE="$HOME/.local/state/dotfiles-doom-formatadores"
 
 echo "🚀 Iniciando instalação do ambiente Doom Emacs..."
 
@@ -93,6 +96,26 @@ if command -v npm >/dev/null 2>&1; then
   echo "📦 Instalando astro-ls e prettier (npm global)..."
   npm install -g typescript@6 @astrojs/language-server typescript-language-server @tailwindcss/language-server vscode-langservers-extracted @mdx-js/language-server prettier @biomejs/biome ||
     echo "⚠️  Falha ao instalar pacotes npm globais (verifique as permissões do npm)."
+fi
+
+# Formatadores usados pelo Apheleia: shfmt, stylua e taplo (MacPorts); YAML usa o prettier
+mkdir -p "$(dirname "$STATE_FILE")"
+touch "$STATE_FILE"
+record() { grep -qxF "$1" "$STATE_FILE" || echo "$1" >>"$STATE_FILE"; }
+
+if [ -x "$PORT" ]; then
+  echo "📦 Instalando formatadores via MacPorts..."
+  for p in shfmt stylua taplo; do
+    if [ -n "$("$PORT" -q installed "$p")" ]; then
+      echo "✅ $p já instalado."
+    elif sudo "$PORT" install "$p"; then
+      record "port:$p"
+    else
+      echo "⚠️  Falha ao instalar o port $p."
+    fi
+  done
+else
+  echo "⚠️  MacPorts não encontrado em $PORT; formatadores não instalados."
 fi
 
 if [ ! -d "$EMACS_DIR" ]; then
