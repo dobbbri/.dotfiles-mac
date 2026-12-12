@@ -1,0 +1,37 @@
+#!/usr/bin/env sh
+
+# --- Layout e Espaçamento ---
+yabai -m config layout bsp
+yabai -m config window_placement second_child
+
+# Margens externas e espaço entre janelas (em pixels)
+yabai -m config top_padding 8
+yabai -m config bottom_padding 8
+yabai -m config left_padding 8
+yabai -m config right_padding 8
+yabai -m config window_gap 8
+
+# --- Comportamento do Mouse ---
+# O foco acompanha o cursor (use 'off' se preferir clicar para focar)
+yabai -m config focus_follows_mouse autoraise
+# Move o cursor para o centro da janela focada via teclado
+yabai -m config mouse_follows_focus on
+
+# Segurar Alt + clique esquerdo arrasta janelas; Alt + clique direito redimensiona
+yabai -m config mouse_modifier alt
+yabai -m config mouse_action1 move
+yabai -m config mouse_action2 resize
+yabai -m config mouse_drop_action swap
+
+# --- Proporção e Janelas ---
+yabai -m config auto_balance off
+yabai -m config split_ratio 0.50
+yabai -m config window_shadow float
+
+# --- Regras para Apps Flutuantes (Não entram no tiling) ---
+yabai -m rule --add app="^System Settings$" manage=off
+yabai -m rule --add app="^Calculator$" manage=off
+yabai -m rule --add app="^Finder$" title="^(Copiar|Mover|Informações|Copy|Move|Info)" manage=off
+yabai -m rule --add app="^Activity Monitor$" manage=off
+
+echo "yabai configuration loaded.."
