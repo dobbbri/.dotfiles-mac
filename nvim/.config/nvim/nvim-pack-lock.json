@@ -6,13 +6,11 @@
     },
     "LuaSnip": {
       "rev": "5a1e39223db9a0498024a77b8441169d260c8c25",
-      "src": "https://github.com/L3MON4D3/LuaSnip",
-      "version": "'v2.4.1'"
+      "src": "https://github.com/L3MON4D3/LuaSnip"
     },
     "blink.cmp": {
       "rev": "78336bc89ee5365633bcf754d93df01678b5c08f",
-      "src": "https://github.com/saghen/blink.cmp",
-      "version": "'v1.10.2'"
+      "src": "https://github.com/saghen/blink.cmp"
     },
     "catppuccin-nvim": {
       "rev": "edefef779ab08ce1a4a404713e3012b0d202bd35",
@@ -29,6 +27,18 @@
     "copilot.lua": {
       "rev": "e32af8b7a41e3fc8f57e6735d3a75973b32bbab1",
       "src": "https://github.com/zbirenbaum/copilot.lua"
+    },
+    "darcula-solid.nvim": {
+      "rev": "abd698d7e4630b5c8ccfaa0f07b8ad1a3db8bd08",
+      "src": "https://codeberg.org/brargenzilian/darcula-solid.nvim"
+    },
+    "dracula-night": {
+      "rev": "8722f99c8d044bdc213d524de255c99c087c72a6",
+      "src": "https://github.com/ryovoid/dracula-night"
+    },
+    "evangelion.nvim": {
+      "rev": "08cf52a0931a81bf5b64c93b744e136b5edb6d85",
+      "src": "https://github.com/xero/evangelion.nvim"
     },
     "fff.nvim": {
       "rev": "00999514be020a3b5236131849c85206681cbf72",
@@ -49,6 +59,10 @@
     "gitsigns.nvim": {
       "rev": "18afa45c4ca6dc8aaf6dacaca7559fc5c290cb48",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
+    },
+    "grug-far.nvim": {
+      "rev": "6e05398cf6cad05b3fb46569db96b1ccfcbbd402",
+      "src": "https://github.com/MagicDuck/grug-far.nvim"
     },
     "gruvbox": {
       "rev": "48262cda6a8a921b159c8ec3e21b48ccd870b7b2",
@@ -73,6 +87,10 @@
     "lualine.nvim": {
       "rev": "221ce6b2d999187044529f49da6554a92f740a96",
       "src": "https://github.com/nvim-lualine/lualine.nvim"
+    },
+    "mason-auto-install.nvim": {
+      "rev": "f1138b65d9d03f2c752c1b00a4c26ceede82ccb6",
+      "src": "https://github.com/owallb/mason-auto-install.nvim"
     },
     "mason-lspconfig.nvim": {
       "rev": "761d376b5fbe6b21f659432ffadc1205c660176c",
@@ -132,8 +150,7 @@
     },
     "nvim-treesitter": {
       "rev": "a7250f678e38943f12cd72c6d962ad564626c0aa",
-      "src": "https://github.com/nvim-treesitter/nvim-treesitter",
-      "version": "'main'"
+      "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "nvim-ts-autotag": {
       "rev": "d7220b55e16ed3c04e88086256def5d282429493",
@@ -179,6 +196,10 @@
       "rev": "a21176efde15fab21fabda0bf2ba123ed6d7332d",
       "src": "https://github.com/craftzdog/solarized-osaka.nvim"
     },
+    "statusline.nvim": {
+      "rev": "aefbc812ce435b293674f7a2bbb96af36a0d006b",
+      "src": "https://github.com/dobbbri/statusline.nvim"
+    },
     "telescope-themes": {
       "rev": "65721365bd7a04a6c9679e76b6387b60320fd5f3",
       "src": "https://github.com/andrew-george/telescope-themes"
@@ -222,6 +243,14 @@
     "vim-tmux-navigator": {
       "rev": "fb217852efb294a50a10507fc8d53709696b6e23",
       "src": "https://github.com/christoomey/vim-tmux-navigator"
+    },
+    "vim-visual-multi": {
+      "rev": "a6975e7c1ee157615bbc80fc25e4392f71c344d4",
+      "src": "https://github.com/mg979/vim-visual-multi"
+    },
+    "visual-multi.nvim": {
+      "rev": "92c96c6d2187979f59c2c84a745eda91d7d46462",
+      "src": "https://github.com/yaocccc/visual-multi.nvim"
     }
   }
 }
