@@ -42,3 +42,8 @@ shift + alt - 2 : ~/.config/yabai/focus_or_create_space.sh 2 move
 shift + alt - 3 : ~/.config/yabai/focus_or_create_space.sh 3 move
 shift + alt - 4 : ~/.config/yabai/focus_or_create_space.sh 4 move
 shift + alt - 5 : ~/.config/yabai/focus_or_create_space.sh 5 move
+
+# --- Abrir aplicativos ---
+alt - e : open ~
+alt - b : open -a Safari
+alt - g : open -a Ghostty
