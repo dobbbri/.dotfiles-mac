@@ -33,6 +33,7 @@
        :tools
        lsp                 ; Suporte a lsp-mode (ou use (lsp +eglot) se preferir Eglot)
        tree-sitter         ; Integração nativa com treesit do Emacs 31
+       magit             ; interface git
 
        :os
        (:if (featurep :system 'macos) macos)  ; improve compatibility with macOS
@@ -45,6 +46,7 @@
        (javascript +lsp +tree-sitter) ; Cobre TypeScript, TSX e JS via typescript-ts-mode
        (json +lsp +tree-sitter)       ; Usa json-ts-mode
        (web +lsp +tree-sitter)       ; Suporte a HTML/CSS/Tailwind
+       (markdown +tree-sitter)        ; suporte a :qMarkdown
        
        :term
        vterm             ; terminal rápido em C integrado ao Doom
