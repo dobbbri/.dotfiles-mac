@@ -29,6 +29,9 @@ alt - t : yabai -m window --toggle float --grid 4:4:1:1:2:2
 # Girar árvore de janelas em 90 graus
 alt - r : yabai -m space --rotate 90
 
+# foco para a próxima janela, voltando à primeira no fim
+alt - tab : yabai -m window --focus next || yabai -m window --focus first
+
 # Ir para o Space N (cria automaticamente se ainda não existir)
 alt - 1 : ~/.config/yabai/focus_or_create_space.sh 1 focus
 alt - 2 : ~/.config/yabai/focus_or_create_space.sh 2 focus

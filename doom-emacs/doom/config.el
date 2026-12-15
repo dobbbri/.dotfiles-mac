@@ -1,5 +1,21 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
+(set-language-environment "UTF-8")
+
+ ;;; No beeping or blinking
+(setq
+ visible-bell nil
+ ring-bell-function #'ignore)
+
+;;; `display-line-numbers-mode'
+(setq-default display-line-numbers-width 3
+              display-line-numbers-widen t)
+
+(setq
+ ;; Delete by moving to trash in interactive mode
+ delete-by-moving-to-trash (not noninteractive)
+ remote-file-name-inhibit-delete-by-moving-to-trash t)
+
 ;;; Identidade
 (setq user-full-name "Sergio Dobri"
       user-mail-address "sergiodobri@gmail.com")
