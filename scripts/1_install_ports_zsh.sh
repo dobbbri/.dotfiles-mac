@@ -13,7 +13,7 @@ sudo port install coreutils tree
 sudo port install ripgrep -cf
 # sudo port install rust -cf
 # sudo port install cargo -cf
-sudo port install alacritty -cf
+# sudo port install alacritty -cf
 # sudo port install lazygit -cf
 
 echo "install oh-my-zsh ---------------------------------------------------"
@@ -39,15 +39,16 @@ mv ~/.zshrc ~/.zshrc-original
 
 echo "\.DS_Store" >>~/.stow-global-ignore
 
-stow --adopt alacritty
+#stow --adopt alacritty
 stow --adopt nvim
-stow --adopt lazyvim
+#stow --adopt lazyvim
 stow --adopt home
+stow --adopt rift
 
 echo "fix ssh permission -----------------------------------------------------"
 cd ~ && ./.ssh/fix_ssh_permission.sh
 ssh-add -K
 
 #show hidden files
-defaults write com.apple.finder AppleShowAllFiles TRUE
-killall Finder
+# defaults write com.apple.finder AppleShowAllFiles TRUE
+# killall Finder
