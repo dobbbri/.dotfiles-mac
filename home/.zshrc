@@ -8,6 +8,7 @@ path=(
 	$HOME/nvim-macos-x86_64/bin
 	$HOME/.local/bin
 	$HOME/.config/emacs/bin
+  $HOME/.cargo/bin
 	$path
 )
 export PATH

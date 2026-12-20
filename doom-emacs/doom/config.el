@@ -2,6 +2,16 @@
 
 (set-language-environment "UTF-8")
 
+(setq frame-resize-pixelwise t)
+
+;;; Saída do Emacs: sem prompts de confirmação
+;; Com `ring-bell-function' ignorado, uma tecla errada no prompt de
+;; "Active processes exist; kill them?" (LSP, vterm) não dá feedback
+;; nenhum e parece que o Emacs travou.
+(setq confirm-kill-emacs nil      ; não pergunta "Really quit?"
+      confirm-kill-processes nil  ; mata LSP/vterm sem perguntar
+      use-short-answers t)        ; yes-or-no-p aceita só y/n
+
  ;;; No beeping or blinking
 (setq
  visible-bell nil
