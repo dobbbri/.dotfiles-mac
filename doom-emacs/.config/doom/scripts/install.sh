@@ -1,25 +1,62 @@
 #!/usr/bin/env bash
-# Instala o ambiente Doom Emacs (Emacs.app do emacsformacosx.com) com dotfiles via link simbólico.
+# Instala o ambiente Doom Emacs (port emacs-app do MacPorts) com dotfiles via GNU Stow.
 set -euo pipefail
 
 DOOM_REPO="https://github.com/doomemacs/doomemacs"
 EMACS_DIR="$HOME/.config/emacs"
 DOOM_DIR="$HOME/.config/doom"
-DOTFILES_DOOM_DIR="$HOME/.dotfiles-mac/doom-emacs/doom" # sem barra no final
-EMACS_APP="/Applications/Emacs.app"
+DOTFILES_DIR="$HOME/.dotfiles-mac"
+STOW_PKG="doom-emacs"
+PKG_DIR="$DOTFILES_DIR/$STOW_PKG"
+EMACS_APP="/Applications/MacPorts/Emacs.app"
 EMACS_MACOS="$EMACS_APP/Contents/MacOS"
 BIN_DIR="/usr/local/bin"
+PORT="/opt/local/bin/port"
+# Registra o que este script instalou, para o uninstall.sh remover só isso
+STATE_FILE="$HOME/.local/state/dotfiles-doom-formatadores"
 
 echo "🚀 Iniciando instalação do ambiente Doom Emacs..."
 
-if [ ! -d "$DOTFILES_DOOM_DIR" ]; then
-  echo "❌ Dotfiles do Doom não encontrados em $DOTFILES_DOOM_DIR"
+# Alvo do stow conforme o layout do pacote:
+#   doom-emacs/.config/doom -> alvo $HOME
+#   doom-emacs/doom         -> alvo $HOME/.config
+if [ -d "$PKG_DIR/.config/doom" ]; then
+  STOW_TARGET="$HOME"
+elif [ -d "$PKG_DIR/doom" ]; then
+  STOW_TARGET="$HOME/.config"
+else
+  echo "❌ Config do Doom não encontrada em $PKG_DIR (esperado: doom/ ou .config/doom/)."
   exit 1
 fi
 
+if [ ! -x "$PORT" ]; then
+  echo "❌ MacPorts não encontrado em $PORT."
+  exit 1
+fi
+
+# Registra só o que este script instalou
+mkdir -p "$(dirname "$STATE_FILE")"
+touch "$STATE_FILE"
+record() { grep -qxF "$1" "$STATE_FILE" || echo "$1" >>"$STATE_FILE"; }
+
+port_install() {
+  if [ -n "$("$PORT" -q installed "$1")" ]; then
+    echo "✅ $1 já instalado."
+  elif sudo "$PORT" install "$1"; then
+    record "port:$1"
+  else
+    echo "⚠️  Falha ao instalar o port $1."
+    return 1
+  fi
+}
+
+echo "📦 Instalando Emacs e Stow via MacPorts..."
+port_install emacs-app
+port_install stow
+STOW="/opt/local/bin/stow"
+
 if [ ! -d "$EMACS_APP" ]; then
-  echo "❌ $EMACS_APP não encontrado."
-  echo "   Instale o dmg de https://emacsformacosx.com e arraste o Emacs.app para /Applications."
+  echo "❌ $EMACS_APP não encontrado após a instalação do port."
   exit 1
 fi
 
@@ -44,16 +81,20 @@ sudo mkdir -p "$BIN_DIR"
 # GUI: abre janela do macOS
 link_emacs_bin "$EMACS_MACOS/Emacs" "$BIN_DIR/emacs"
 
-# emacsclient
-link_emacs_bin "$EMACS_MACOS/bin/emacsclient" "$BIN_DIR/emacsclient"
+# Sem daemon/emacsclient: remove link antigo do emacsclient criado por versões anteriores
+if [ -L "$BIN_DIR/emacsclient" ] && readlink "$BIN_DIR/emacsclient" | grep -q "Emacs.app"; then
+  sudo rm -f "$BIN_DIR/emacsclient"
+  echo "🗑️  Link antigo $BIN_DIR/emacsclient removido."
+fi
 
 # Terminal: pequeno wrapper que força -nw. Um link para o script emacs-nw do app
 # pode falhar (o script pode não resolver o próprio caminho), então usamos um wrapper próprio.
 NW="$BIN_DIR/emacs-nw"
 if [ ! -e "$NW" ] || grep -q "Emacs.app" "$NW" 2>/dev/null; then
+  sudo rm -f "$NW" # evita escrever através de um link antigo
   sudo tee "$NW" >/dev/null <<EOF
 #!/bin/sh
-# Wrapper gerado pelo install.sh (Emacs.app do emacsformacosx.com)
+# Wrapper gerado pelo install.sh (port emacs-app)
 exec "$EMACS_MACOS/Emacs" -nw "\$@"
 EOF
   sudo chmod +x "$NW"
@@ -76,7 +117,7 @@ for cmd in git emacs rg fd node npm cc c++ cmake; do
   fi
 done
 
-# Garante que `emacs' resolve para o do dmg e não para um Emacs antigo (ex.: MacPorts)
+# Garante que `emacs' resolve para o emacs-app e não para outro (ex.: port emacs)
 resolved_emacs="$(command -v emacs || true)"
 if [ "$resolved_emacs" != "$BIN_DIR/emacs" ]; then
   echo "⚠️  'emacs' resolve para $resolved_emacs (esperado: $BIN_DIR/emacs)."
@@ -88,9 +129,15 @@ fi
 # - prettier: formata Markdown no Apheleia (fora de projetos que o tenham)
 if command -v npm >/dev/null 2>&1; then
   echo "📦 Instalando astro-ls e prettier (npm global)..."
-  npm install -g @astrojs/language-server prettier ||
+  npm install -g typescript@6 @astrojs/language-server typescript-language-server @tailwindcss/language-server vscode-langservers-extracted @mdx-js/language-server prettier @biomejs/biome ||
     echo "⚠️  Falha ao instalar pacotes npm globais (verifique as permissões do npm)."
 fi
+
+# Formatadores usados pelo Apheleia: shfmt, stylua e taplo (MacPorts); YAML usa o prettier
+echo "📦 Instalando formatadores via MacPorts..."
+for p in shfmt stylua taplo; do
+  port_install "$p" || true
+done
 
 if [ ! -d "$EMACS_DIR" ]; then
   echo "📥 Clonando Doom Emacs em $EMACS_DIR..."
@@ -106,8 +153,12 @@ if [ -d "$DOOM_DIR" ] && [ ! -L "$DOOM_DIR" ]; then
 fi
 
 mkdir -p "$(dirname "$DOOM_DIR")"
-ln -sfn "$DOTFILES_DOOM_DIR" "$DOOM_DIR"
-echo "🔗 Link simbólico: $DOOM_DIR -> $DOTFILES_DOOM_DIR"
+# Remove o link absoluto criado pela versão anterior (o stow não o reconhece)
+if [ -L "$DOOM_DIR" ] && [[ "$(readlink "$DOOM_DIR")" == /* ]]; then
+  rm "$DOOM_DIR"
+fi
+"$STOW" -d "$DOTFILES_DIR" -t "$STOW_TARGET" --ignore='\.sh$' -R "$STOW_PKG"
+echo "🔗 Stow: pacote $STOW_PKG aplicado em $STOW_TARGET"
 
 touch "$HOME/.zshrc"
 if ! grep -qF '.config/emacs/bin' "$HOME/.zshrc"; then
@@ -132,6 +183,6 @@ echo "🔄 Sincronizando pacotes e variáveis de ambiente (doom sync --env)..."
 $EMACS_DIR/bin/doom sync --env
 
 echo "✅ Instalação concluída!"
-echo "   Comandos: emacs (janela gráfica), emacs-nw (no terminal), emacsclient."
+echo "   Comandos: emacs (janela gráfica), emacs-nw (no terminal)."
 echo "   Gramáticas Tree-sitter: o Emacs oferece instalar ao abrir o arquivo."
 echo "   Servidores LSP: astro-ls já instalado (e prettier para Markdown); os demais (tailwindcss, ts-ls) o lsp-mode oferece ao abrir o arquivo (ou M-x lsp-install-server)."

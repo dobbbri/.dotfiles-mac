@@ -242,7 +242,7 @@ show_empty = false
 # show the binding mode name beside workspaces when a non-default mode is active
 show_binding_mode = true
 # choose between drawing every workspace or only the active workspace on each display
-mode = "all"
+mode = "active" # "all"
 # when showing workspaces as labels ("index" or "name"), choose which label to render
 active_label = "index"
 # options are "layout" (layout previews), "label" (i3-style), or "text" (current workspace only)
@@ -472,7 +472,7 @@ app_rules = [
   { app_id = "com.apple.finder", title_regex = '(Co(py|nnect)|Move|Info|Pref)', manage = false },
   # Safari: janelas de preferências
   { app_id = "com.apple.Safari", title_regex = '^(General|(Tab|Password|Website|Extension)s|AutoFill|Se(arch|curity)|Privacy|Advanced)$', manage = false },
-  { app_id = "com.apple.systempreferences", manage = false },   # System Settings / Ajustes do Sistema
+  { app_id = "com.apple.systempreferences", manage = false },                                                                                               # System Settings / Ajustes do Sistema
   { app_id = "com.apple.AppStore", manage = false },
   { app_id = "com.apple.ActivityMonitor", manage = false },
   { app_id = "com.apple.calculator", manage = false },
@@ -660,11 +660,7 @@ comb1 = "Alt + Shift"
 "Alt + B" = { exec = ["/bin/bash", "-c", "open -a Safari"] }
 "Alt + G" = { exec = ["/bin/bash", "-c", "open -a Ghostty"] }
 
-"Alt + Enter" = { "exec" = [
-  "/bin/bash",
-  "-c",
-  "open -a Ghostty",
-] }
+"Alt + Enter" = { "exec" = ["/bin/bash", "-c", "open -a Ghostty"] }
 
 "Alt + Shift + D" = "debug" # prints layout tree
 

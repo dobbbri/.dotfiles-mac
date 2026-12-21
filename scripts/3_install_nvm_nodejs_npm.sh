@@ -14,4 +14,4 @@ nvm install 22
 npm config set allow-scripts=core-js --location=user
 
 echo "- Install NPM packages --------------------------------------------------"
-npm i -g @ast-grep/cli npm-check-updates typescript typescript-language-server vscode-langservers-extracted eslint prettier biome
+npm i -g @ast-grep/cli npm-check-updates typescript@6 typescript-language-server vscode-langservers-extracted eslint prettier @biomejs/biome

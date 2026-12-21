@@ -5,6 +5,10 @@ EMACS_DIR="$HOME/.config/emacs"
 DOOM_DIR="$HOME/.config/doom"
 BIN_DIR="/usr/local/bin"
 PORT="/opt/local/bin/port"
+STOW="/opt/local/bin/stow"
+DOTFILES_DIR="$HOME/.dotfiles-mac"
+STOW_PKG="doom-emacs"
+PKG_DIR="$DOTFILES_DIR/$STOW_PKG"
 STATE_FILE="$HOME/.local/state/dotfiles-doom-formatadores"
 
 echo "🧹 Iniciando remoção do Doom Emacs..."
@@ -21,14 +25,25 @@ if [ -d "$EMACS_DIR" ]; then
   echo "🗑️  Removido $EMACS_DIR"
 fi
 
-# 2. Remover link ou pasta ~/.config/doom
+# 2. Remover os links criados pelo stow
+# Alvo do stow conforme o layout do pacote:
+#   doom-emacs/.config/doom -> alvo $HOME
+#   doom-emacs/doom         -> alvo $HOME/.config
+STOW_TARGET="$HOME/.config"
+[ -d "$PKG_DIR/.config/doom" ] && STOW_TARGET="$HOME"
+if [ -x "$STOW" ] && [ -d "$PKG_DIR" ]; then
+  "$STOW" -d "$DOTFILES_DIR" -t "$STOW_TARGET" --ignore='\.sh$' -D "$STOW_PKG" &&
+    echo "🗑️  Stow: pacote $STOW_PKG removido." ||
+    echo "⚠️  Falha no stow -D."
+fi
+# Sobra de um link feito com ln por versões anteriores
 if [ -L "$DOOM_DIR" ]; then
   rm "$DOOM_DIR"
   echo "🗑️  Link simbólico $DOOM_DIR removido."
 fi
 
 # 3. Remover links/wrappers do Emacs.app em /usr/local/bin (opcional)
-# Só remove o que aponta para o Emacs.app (o app em /Applications não é tocado).
+# Só remove o que aponta para o Emacs.app (o app é tratado no passo 6).
 found_links=()
 for name in emacs emacs-nw emacsclient; do
   f="$BIN_DIR/$name"
@@ -100,13 +115,13 @@ if command -v npm >/dev/null 2>&1; then
     echo "⚠️  Falha ao remover pacotes npm globais (verifique as permissões do npm)."
 fi
 
-# 6. Formatadores instalados pelo install.sh (os que já existiam são mantidos)
+# 6. Ports instalados pelo install.sh (os que já existiam são mantidos)
 if [ -f "$STATE_FILE" ]; then
   echo "Itens instalados pelo install.sh:"
   sed 's/^/   /' "$STATE_FILE"
   read -p "Deseja removê-los? [s/N] " rm_fmt
   if [[ "$rm_fmt" =~ ^[sS]$ ]]; then
-    for p in taplo stylua shfmt; do
+    for p in taplo stylua shfmt stow emacs-app; do
       if grep -qxF "port:$p" "$STATE_FILE" && [ -x "$PORT" ]; then
         sudo "$PORT" uninstall "$p" || echo "⚠️  Não foi possível remover o port $p."
       fi

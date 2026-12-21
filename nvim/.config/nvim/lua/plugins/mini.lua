@@ -4,10 +4,11 @@ local ignore_files = { ".DS_Store", ".git", ".astro", "dist", "package-lock.json
 local MiniFiles = require("mini.files")
 MiniFiles.setup({
   content = { filter = function(entry) return not vim.tbl_contains(ignore_files, entry.name) end },
-  mappings = { close = "<ESC>", go_in = "<CR>", go_out = "-", show_help = '?',},
+  mappings = { close = "<ESC>", go_in = "<CR>", go_out = "-", show_help = "?" },
 })
 vim.keymap.set("n", "-", function() MiniFiles.open() end, { desc = "Show File Manager" })
 vim.keymap.set("n", "<leader>e", function() MiniFiles.open() end, { desc = "Show File Manager" })
+vim.keymap.set("n", "<leader>.", function() MiniFiles.open() end, { desc = "Show File Manager" })
 
 ---- mini icons ----
 local miniIcons = require("mini.icons")

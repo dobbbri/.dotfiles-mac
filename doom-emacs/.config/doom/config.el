@@ -32,7 +32,7 @@
 
 ;;; Aparência, Tema & Dashboard
 (setq doom-theme 'doom-one
-      doom-font (font-spec :family "Nerdwand Mono" :size 16))
+      doom-font (font-spec :family "JetBrainsMono Nerd Font Mono" :size 16))
 
 ;; Banner ASCII do Dashboard ("( :doom emacs )" em branco e vermelho)
 (defun my/dashboard-ascii-banner ()
