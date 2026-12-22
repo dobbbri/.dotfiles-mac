@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-npm install --save-dev --save-exact @biomejs/biome
+npm install --save-dev --save-exact @biomejs/biome typescript@6
 
 echo ''
 echo ''

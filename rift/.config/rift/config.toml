@@ -2,6 +2,7 @@
 # Copy this file to ~/.config/rift/config.toml or $HOME~/.config/rift/config.toml
 
 [settings]
+run_on_start = [ "/bin/sh -c 'exec \"$HOME/.local/bin/borders\"'" ]
 # Animations
 # - animate: master switch for all window animations
 # - animation_duration: seconds per animation, or settling time for spring. 0.0 is instant.
@@ -73,7 +74,6 @@ auto_focus_blacklist = []
 #   "rift-cli subscribe cli --event windows_changed --command sh --args -c --args 'sketchybar --trigger rift_windows_changed RIFT_WORKSPACE_NAME=\"$RIFT_WORKSPACE_NAME\" RIFT_WINDOW_COUNT=\"$RIFT_WINDOW_COUNT\"'"
 # ]
 
-run_on_start = []
 
 # Hot Reloading
 # - If true, rift will watch the config file for changes and reload automatically.

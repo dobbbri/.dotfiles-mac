@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 
-npm install -D --save-exact prettier prettier-plugin-astro prettier-plugin-tailwindcss
+echo 'install prettier typescript'
+npm install -D --save-exact prettier prettier-plugin-astro prettier-plugin-tailwindcss typescript@6
+
+echo 'copy prettier config'
+cp ~/.dotfiles-mac/.storage/code-formatter/prettier/.prettier* .
 
 echo ''
 echo ''
