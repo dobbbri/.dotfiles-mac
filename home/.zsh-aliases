@@ -67,6 +67,8 @@ Darwin)
 esac
 
 # árvore com 2 níveis
+# remove um alias `lt` antigo da sessão, que quebraria a função no `reload`
+unalias lt 2>/dev/null
 if command -v tree >/dev/null; then
 	alias lt='tree -L 2 -C --dirsfirst -phD'
 else
@@ -78,8 +80,10 @@ alias v='nvim'
 alias lg='lazygit'
 
 # emacs client
-alias e='emacsclient -c -n -a ""' # frame gráfico
-alias et='emacsclient -t -a ""'   # frame no terminal
+# GUI: abre um frame e sobe o daemon se ele não estiver rodando
+alias e='emacsclient -c -n -a ""'
+# Terminal
+alias et='emacsclient -nw -a ""'
 
 # Directories
 alias ..='cd ..'
@@ -176,4 +180,25 @@ port-update() {
 		sudo port upgrade outdated || return
 	fi
 	sudo port reclaim
+}
+
+# salva, sem perguntar, todos os arquivos abertos no daemon do Emacs
+save-all-emacs() {
+	# `-a false` impede que um daemon novo seja iniciado
+	if ! emacsclient -a false -e t >/dev/null 2>&1; then
+		echo "daemon do Emacs não está rodando"
+		return 1
+	fi
+	emacsclient -a false -e '(save-some-buffers t)' >/dev/null &&
+		echo "arquivos salvos"
+}
+
+# encerra o daemon SEM salvar; para salvar antes: save-all-emacs && kill-emacs
+kill-emacs() {
+	if ! emacsclient -a false -e t >/dev/null 2>&1; then
+		echo "daemon do Emacs não está rodando"
+		return 0
+	fi
+	emacsclient -a false -e '(kill-emacs)' >/dev/null &&
+		echo "daemon do Emacs encerrado"
 }

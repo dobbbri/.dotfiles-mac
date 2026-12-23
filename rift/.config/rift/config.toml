@@ -227,9 +227,10 @@ activate_on_hotkey_release = false
 # Stop directional window selection at the first and last windows.
 prevent_wrapping = false
 # enable a niri style overview
-enabled = false
+enabled = true
 # Include empty workspaces as navigation and drag destinations.
 show_empty_workspaces = true
+hide_toolbar = false
 # Hide the camera and navigation controls in the corner of Overview.
 # hide_toolbar = true
 
@@ -242,7 +243,7 @@ show_empty = false
 # show the binding mode name beside workspaces when a non-default mode is active
 show_binding_mode = true
 # choose between drawing every workspace or only the active workspace on each display
-mode = "active" # "all"
+mode = "all" # "all"
 # when showing workspaces as labels ("index" or "name"), choose which label to render
 active_label = "index"
 # options are "layout" (layout previews), "label" (i3-style), or "text" (current workspace only)
@@ -252,6 +253,7 @@ display_style = "layout"
 show_fullscreen_indicator = false
 # .ron files in this folder appear under Layout Files in the menu bar
 layout_folder = "~/.config/rift/layouts"
+current_display_only = true
 
 # Optional SF Symbol names for display_style = "text". Match exact workspace names.
 # Missing or unavailable symbols and fullscreen brackets use the usual workspace text.
@@ -261,7 +263,7 @@ layout_folder = "~/.config/rift/layouts"
 
 [settings.ui.stack_line]
 # native tabs beside stacked windows (defaults to on)
-enabled = true
+enabled = false
 # action on hover: "click" or "hover" (defaults to "hover", which only highlights;
 # "click" makes hovering a tab select it, as a click would)
 hover = "hover"

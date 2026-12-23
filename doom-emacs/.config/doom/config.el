@@ -74,7 +74,7 @@
 
 ;;; Tailwind
 (use-package! lsp-tailwindcss
-  :defer t
+  :after lsp-mode
   :init
   ;; Roda junto com ts-ls e astro-ls
   (setq lsp-tailwindcss-add-on-mode t)
@@ -107,3 +107,18 @@
   :config
   (global-colorful-mode t)
   (add-to-list 'global-colorful-modes 'helpful-mode))
+
+;;; Multiple cursors for evil-mode, inspired by vim-visual-multi
+(use-package! evim
+  :after evil
+  :config
+  (evim-setup-global-keys))
+
+;; Código sem quebra de linha
+(defun my/code-no-wrap ()
+  "Desliga a quebra de linha em modos de programação."
+  (visual-line-mode -1)
+  (setq-local truncate-lines t
+              word-wrap nil))
+
+(add-hook 'prog-mode-hook #'my/code-no-wrap)

@@ -2,6 +2,9 @@
 # typeset -U remove entradas duplicadas; a primeira da lista tem prioridade.
 typeset -U path PATH
 path=(
+	# Emacs (porta emacs-app): `emacs` e `emacsclient` da mesma instalação
+	/Applications/MacPorts/Emacs.app/Contents/MacOS
+	/Applications/MacPorts/Emacs.app/Contents/MacOS/bin
 	/opt/local/bin
 	/opt/local/sbin
     /usr/local/bin
