@@ -45,6 +45,11 @@ HISTSIZE=50000
 SAVEHIST=50000
 setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE EXTENDED_HISTORY
 
+#---------------------------------------------------------------
+# Configure your shell to load the Keychain
+ssh-add --apple-load-keychain -q
+
+
 # ---------------------------------------------------------------- Prompt
 autoload -Uz colors && colors
 setopt PROMPT_SUBST
